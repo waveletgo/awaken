@@ -1,0 +1,2074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="觉醒录" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#201B16" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23A93226'/%3E%3Crect x='5' y='5' width='54' height='54' rx='10' fill='none' stroke='%23C69F59' stroke-width='2.5'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23FAF6EC' font-size='28' font-family='serif' font-weight='bold'%3E觉%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>觉醒录 · AWAKEN — 手机端水墨武侠成长 App</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Noto Serif SC"', '"Songti SC"', '"SimSun"', 'serif'],
+            calligraphy: ['"Ma Shan Zheng"', '"Kaiti SC"', '"STKaiti"', 'cursive'],
+            sans: ['Inter', '"Noto Serif SC"', 'sans-serif']
+          },
+          colors: {
+            inkBg: '#14110E',
+            woodBar: '#201B16',
+            xuan: '#F3ECDC',
+            xuanDeep: '#E7DCC4',
+            xuanLight: '#FAF6EC',
+            inkText: '#262019',
+            inkMuted: '#635647',
+            bronze: '#9A7842',
+            goldAccent: '#C69F59',
+            cinnabar: '#A93226',
+            cinnabarLight: '#C94A3D',
+            jade: '#2A7B62',
+            vit: '#B03A2E',
+            intl: '#285B8F',
+            agi: '#2A7B62',
+            str: '#A86424',
+            spi: '#6C468F',
+            cha: '#A4426B'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #120F0C;
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(198, 159, 89, 0.12) 0%, rgba(18, 15, 12, 0) 55%),
+        radial-gradient(ellipse at 50% 100%, rgba(42, 123, 98, 0.08) 0%, rgba(18, 15, 12, 0) 50%);
+      color: #262019;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Mobile App Shell */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: #1A1612;
+      position: relative;
+      transition: max-width 0.25s ease;
+    }
+    .app-shell.wide-mode {
+      max-width: 980px;
+    }
+    @media (min-width: 480px) {
+      .app-shell:not(.wide-mode) {
+        box-shadow: 0 0 0 1px rgba(154, 120, 66, 0.35), 0 24px 70px rgba(0, 0, 0, 0.75);
+      }
+    }
+
+    /* Antique Xuan Paper Scroll Card */
+    .scroll-panel {
+      position: relative;
+      background: linear-gradient(165deg, #F8F3E6 0%, #F1E8D4 55%, #EADEC5 100%);
+      border: 1.5px solid #B59D74;
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.35),
+        inset 0 0 0 2.5px rgba(248, 243, 230, 0.85),
+        inset 0 0 0 3.5px rgba(154, 120, 66, 0.25);
+    }
+    .scroll-panel::before,
+    .scroll-panel::after {
+      content: '';
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .scroll-panel::before {
+      top: 5px; left: 5px;
+      border-top: 2px solid #8C6A36;
+      border-left: 2px solid #8C6A36;
+    }
+    .scroll-panel::after {
+      bottom: 5px; right: 5px;
+      border-bottom: 2px solid #8C6A36;
+      border-right: 2px solid #8C6A36;
+    }
+
+    .slip-card {
+      background: rgba(250, 246, 236, 0.82);
+      border: 1px solid #CBB997;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+    }
+
+    .seal-stamp {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid #A93226;
+      color: #A93226;
+      background: rgba(169, 50, 38, 0.08);
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+      line-height: 1;
+    }
+    .seal-solid {
+      background: #A93226;
+      color: #FAF6EC;
+      border: 1.5px solid #C69F59;
+      font-family: 'Ma Shan Zheng', 'Noto Serif SC', serif;
+      box-shadow: 0 3px 10px rgba(169, 50, 38, 0.45);
+    }
+
+    .wood-rod {
+      background: linear-gradient(180deg, #2D241C 0%, #1C1611 100%);
+      border-bottom: 2px solid #B5924E;
+      color: #F3ECDC;
+    }
+
+    .book-card {
+      position: relative;
+      padding-left: 1.1rem;
+    }
+    .book-spine {
+      position: absolute;
+      left: 0; top: 0; bottom: 0;
+      width: 9px;
+      border-top-left-radius: 0.65rem;
+      border-bottom-left-radius: 0.65rem;
+      border-right: 1px dashed rgba(255, 255, 255, 0.45);
+    }
+
+    .bottom-nav-wrap {
+      padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+    }
+
+    .scrollbar-thin::-webkit-scrollbar { width: 5px; height: 5px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: rgba(154, 120, 66, 0.1); }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(154, 120, 66, 0.45); border-radius: 9999px; }
+
+    .fade-in { animation: fadeIn 0.2s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .sheet-up { animation: sheetUp 0.22s ease-out; }
+    @keyframes sheetUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-serif antialiased selection:bg-cinnabar/20 selection:text-inkText">
+
+  <!-- Mobile App Container -->
+  <div id="appShell" class="app-shell flex flex-col">
+
+    <!-- Top Compact Mobile App Bar -->
+    <header class="sticky top-0 z-30 bg-woodBar/95 border-b-2 border-bronze/75 backdrop-blur-md px-3.5 py-2.5 flex items-center justify-between gap-2 shadow-lg">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-md seal-solid flex flex-col items-center justify-center shrink-0 text-[12px] leading-[1.15] select-none">
+          <span>觉</span><span>醒</span>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-calligraphy text-xl tracking-wider text-xuan leading-none">觉醒录</span>
+            <span class="text-[9px] font-sans px-1.5 py-0.5 rounded border border-goldAccent/50 text-goldAccent bg-goldAccent/10">APP</span>
+          </div>
+          <p id="headerDateSub" class="text-[10px] text-xuanDeep/75 truncate mt-0.5">人生没有重开，但你可以不断觉醒</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnToggleWideMode" class="hidden md:inline-flex items-center gap-1 px-2 py-1.5 rounded text-[11px] bg-white/5 hover:bg-white/10 text-xuanDeep border border-bronze/40 transition" title="切换手机/宽屏预览">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span id="wideModeLabel">宽屏</span>
+        </button>
+        <button id="btnOpenAssessmentTop" class="px-2.5 py-1.5 rounded-md text-[11px] font-semibold bg-xuan/15 hover:bg-xuan/25 text-xuan border border-bronze/60 transition flex items-center gap-1">
+          <i data-lucide="compass" class="w-3.5 h-3.5 text-goldAccent"></i>
+          <span>问心</span>
+        </button>
+        <button id="btnOpenLogTop" class="px-2.5 py-1.5 rounded-md text-[11px] font-bold bg-cinnabar hover:bg-cinnabarLight text-xuanLight border border-goldAccent/60 transition flex items-center gap-1 shadow">
+          <i data-lucide="stamp" class="w-3.5 h-3.5"></i>
+          <span>打卡</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 px-3 pt-3.5 pb-28 space-y-3.5">
+
+      <!-- Onboarding Decree Banner -->
+      <section id="onboardingBanner" class="scroll-panel rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-[11px] text-cinnabar font-bold">
+            <span class="seal-stamp px-1.5 py-0.5 text-[11px] rounded-sm">定基</span>
+            <span>尚未测算个人根骨（当前为示例名帖）</span>
+          </div>
+        </div>
+        <p class="text-xs font-bold text-inkText">3 分钟完成 18 题行为锚点评测，建立真实六维起点</p>
+        <button id="btnStartAssessmentBanner" class="w-full py-2.5 rounded-lg bg-cinnabar hover:bg-cinnabarLight text-xuanLight font-bold text-xs tracking-wider border border-goldAccent/60 shadow transition">
+          开启十八题问心评测
+        </button>
+      </section>
+
+      <!-- VIEW 1: CHARACTER (人物卷 + 手机一键实修打卡) -->
+      <section id="view-character" class="view-section space-y-3.5 fade-in">
+
+        <!-- One-Tap Mobile Check-in Card (手机端一键实修打卡) -->
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="seal-stamp px-1.5 py-0.5 text-xs rounded-sm">实修</span>
+                <h2 class="text-sm font-bold text-inkText">今日随手打卡 · 轻记录</h2>
+              </div>
+              <p class="text-[11px] text-inkMuted mt-0.5">点选今日已完成的现实行动，一键落印（漏记绝不扣分）</p>
+            </div>
+            <span id="todayCheckinBadge" class="text-[11px] font-sans font-bold px-2 py-0.5 rounded bg-jade/15 text-jade border border-jade/35">今日 0 笔</span>
+          </div>
+
+          <div id="quickCheckinChips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+
+          <div class="flex items-center gap-2 pt-1">
+            <button id="btnQuickCheckinSubmit" class="flex-1 min-h-[42px] py-2 px-3 rounded-lg bg-cinnabar hover:bg-cinnabarLight text-xuanLight font-bold text-xs tracking-wider border border-goldAccent/60 shadow transition flex items-center justify-center gap-1.5">
+              <i data-lucide="stamp" class="w-4 h-4"></i>
+              <span id="quickCheckinBtnText">点选上方行动后落印</span>
+            </button>
+            <button id="btnOpenDetailedLog" class="min-h-[42px] px-3 py-2 rounded-lg bg-woodBar hover:bg-inkBg text-xuan text-xs font-semibold border border-bronze/60 transition shrink-0">
+              写随笔
+            </button>
+          </div>
+        </div>
+
+        <!-- Character Identity & HP Vessel -->
+        <div class="scroll-panel rounded-xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 border-b border-bronze/30 pb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-woodBar border-2 border-bronze flex items-center justify-center shrink-0">
+                <svg viewBox="0 0 48 48" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#C69F59" stroke-width="1.6" fill="rgba(198,159,89,0.12)" />
+                  <path d="M18 30L24 16L30 30M20.5 25H27.5" stroke="#FAF6EC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <h1 id="profileNickname" class="text-base font-bold text-inkText truncate">觉醒者 · 玩家 001</h1>
+                  <span id="profileClassBadge" class="seal-stamp px-1.5 py-0.5 text-xs rounded-sm">学者 · 求知者</span>
+                </div>
+                <p id="profileDaysText" class="text-[11px] text-inkMuted mt-0.5">入世修行 · 第 28 日（断签不清零）</p>
+              </div>
+            </div>
+            <button id="btnToggleClassVisibility" class="text-[10px] text-inkMuted hover:text-inkText px-2 py-1 rounded bg-xuanDeep/80 border border-bronze/40 shrink-0">
+              隐去道号
+            </button>
+          </div>
+
+          <!-- HP Gauge -->
+          <div class="slip-card rounded-lg p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-bold text-inkText">气血 · 生命状态 HP</span>
+                <span id="hpStatusTag" class="text-[10px] px-1.5 py-0.5 rounded bg-jade/15 text-jade border border-jade/35 font-semibold">气血充盈</span>
+              </div>
+              <div class="font-sans">
+                <span id="hpValueDisplay" class="text-xl font-bold text-cinnabar">82</span>
+                <span class="text-[11px] text-inkMuted">/100</span>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-woodBar/15 border border-bronze/40 p-0.5 overflow-hidden">
+              <div id="hpProgressBar" class="h-full rounded-full bg-gradient-to-r from-cinnabar via-amber-600 to-jade transition-all duration-500" style="width: 82%"></div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] text-inkMuted">
+              <span id="hpBreakdownText">睡眠 84 · 饮食 80 · 恢复 82</span>
+              <button id="btnQuickUpdateHP" class="text-cinnabar font-bold hover:underline">调息 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Six-Dimension Radar Card -->
+        <div class="scroll-panel rounded-xl p-4 space-y-3.5">
+          <div class="flex items-center justify-between gap-2 border-b border-bronze/25 pb-2">
+            <div>
+              <h2 class="text-sm font-bold text-inkText">六维根骨图谱</h2>
+              <p class="text-[10px] text-inkMuted">虚线初始根骨 · 实线当前造诣 · 点下方玉简察看子维</p>
+            </div>
+          </div>
+
+          <div class="relative h-64 w-full">
+            <canvas id="radarChart"></canvas>
+          </div>
+
+          <div id="attrPillsGrid" class="grid grid-cols-3 gap-2"></div>
+          <div id="attrDetailPanel" class="slip-card rounded-lg p-3 space-y-2.5"></div>
+        </div>
+
+        <!-- Dao Insight & Active Quests -->
+        <div class="scroll-panel rounded-xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-cinnabar flex items-center gap-1.5">
+              <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+              <span>天机洞察 · 修行批注</span>
+            </span>
+            <span class="seal-stamp px-1.5 py-0.5 text-[10px] rounded-sm">观己</span>
+          </div>
+          <p id="growthInsightText" class="text-xs leading-relaxed text-inkText/90"></p>
+        </div>
+
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-bronze/25 pb-2">
+            <div>
+              <h2 class="text-sm font-bold text-inkText">当前历练卷轴</h2>
+              <p class="text-[10px] text-inkMuted">聚焦长期目标，不设每日强制杂役</p>
+            </div>
+            <button id="btnGoToQuests" class="text-xs text-cinnabar font-bold hover:underline">历练堂 →</button>
+          </div>
+          <div id="characterQuestsList" class="space-y-2.5"></div>
+          <div id="focusWarningBox" class="hidden rounded-lg bg-amber-800/10 border border-amber-700/40 p-2.5 text-[11px] text-amber-900">
+            并行历练超过 4 项，建议聚焦主线或和平归隐次要目标。
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: GROWTH GUIDE (问道指南) -->
+      <section id="view-guide" class="view-section hidden space-y-3.5 fade-in">
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="border-b border-bronze/25 pb-2">
+            <h2 class="text-sm font-bold text-inkText">天下学海图 · 九大知识领域</h2>
+            <p class="text-[11px] text-inkMuted mt-0.5">点按印章切换境界：未涉足 → 初窥 → 已立基 → 深修</p>
+          </div>
+          <div id="knowledgeMapGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="border-b border-bronze/25 pb-2">
+            <h2 class="text-sm font-bold text-inkText">六维修行要诀与权威典据</h2>
+            <p class="text-[11px] text-inkMuted mt-0.5">按当前蓄力维度自动标出「宜修」</p>
+          </div>
+          <div id="sixDimGuideGrid" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LIFE QUESTS (历练任务) -->
+      <section id="view-quests" class="view-section hidden space-y-3.5 fade-in">
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="border-b border-bronze/25 pb-2">
+            <div class="flex items-center gap-1.5">
+              <span class="seal-stamp px-1.5 py-0.5 text-xs rounded-sm">立志</span>
+              <h2 class="text-sm font-bold text-inkText">自主立志 · 天机推演收益</h2>
+            </div>
+            <p class="text-[11px] text-inkMuted mt-0.5">输入你想达成的长期志向，系统推演根骨关联、阶段路线与验证之法</p>
+          </div>
+
+          <div class="space-y-2.5">
+            <input id="customQuestInput" type="text" placeholder="例如：半年内系统学习 Python 科研数据处理" class="w-full px-3 py-2.5 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText placeholder-inkMuted/60 focus:outline-none focus:border-cinnabar" />
+            <div class="flex gap-2">
+              <select id="customQuestDays" class="flex-1 px-3 py-2.5 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText">
+                <option value="14">14 日（短期校验）</option>
+                <option value="90">90 日（一季）</option>
+                <option value="180" selected>180 日（半年）</option>
+                <option value="365">365 日（一年）</option>
+              </select>
+              <button id="btnEvaluateQuest" class="px-5 py-2.5 rounded-lg bg-cinnabar hover:bg-cinnabarLight text-xuanLight font-bold text-xs border border-goldAccent/50 shadow">
+                推演收益
+              </button>
+            </div>
+          </div>
+
+          <div id="aiEvalPreview" class="hidden slip-card rounded-lg border-cinnabar/50 p-3.5 space-y-3 fade-in"></div>
+        </div>
+
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-bronze/25 pb-2">
+            <h2 class="text-sm font-bold text-inkText">历练任务卷轴栏</h2>
+            <div class="flex gap-1" id="questFilterTabs">
+              <button data-qfilter="active" class="qfilter-btn px-2.5 py-1 rounded text-[11px] font-semibold">修行中</button>
+              <button data-qfilter="completed" class="qfilter-btn px-2.5 py-1 rounded text-[11px] font-semibold">已圆满</button>
+              <button data-qfilter="retired" class="qfilter-btn px-2.5 py-1 rounded text-[11px] font-semibold">归隐</button>
+            </div>
+          </div>
+          <div id="questsContainer" class="space-y-3"></div>
+        </div>
+
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="border-b border-bronze/25 pb-2">
+            <h2 class="text-sm font-bold text-inkText">藏经阁参考历练（内置六大种子目标）</h2>
+            <p class="text-[11px] text-inkMuted mt-0.5">自由揭榜，绝无强制要求</p>
+          </div>
+          <div id="seedQuestsGrid" class="grid grid-cols-1 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: MASTERY (功法技艺) -->
+      <section id="view-mastery" class="view-section hidden space-y-3.5 fade-in">
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 border-b border-bronze/25 pb-2">
+            <div>
+              <h2 class="text-sm font-bold text-inkText">功法技艺阁（Lv.1–Lv.5）</h2>
+              <p class="text-[11px] text-inkMuted mt-0.5">依真实里程碑破境，支持自创技艺</p>
+            </div>
+            <button id="btnOpenAddSkill" class="px-3 py-1.5 rounded-lg bg-cinnabar text-xuanLight text-[11px] font-bold border border-goldAccent/50 shadow shrink-0">
+              + 自创技艺
+            </button>
+          </div>
+          <div id="skillFilterRow" class="flex flex-wrap gap-1.5"></div>
+          <div id="skillsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: LIFE ARCHIVE (生平志 + 手机安装指南) -->
+      <section id="view-archive" class="view-section hidden space-y-3.5 fade-in">
+        <!-- Mobile PWA Install Tip -->
+        <div class="scroll-panel rounded-xl p-4 space-y-2">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-jade">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+            <span>如何在手机上像原生 App 一样使用？</span>
+          </div>
+          <p class="text-[11px] text-inkText/90 leading-relaxed">
+            本应用为单文件本地优先 PWA。将此 HTML 文件上传至免费的 GitHub Pages / Cloudflare Pages / Vercel 后，在手机浏览器打开：<strong>iOS Safari</strong> 点底部分享 →「添加到主屏幕」；<strong>Android Chrome</strong> 点右上角菜单 →「添加到主屏幕」，即可全屏启动并本地保存你的全部打卡与生平数据。
+          </p>
+        </div>
+
+        <!-- Data Sovereignty -->
+        <div class="scroll-panel rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-inkText">典籍主权 · 本地玉简备份</h2>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btnExportJSON" class="py-2 rounded bg-woodBar text-xs text-xuan border border-bronze/60">导出 JSON 备份</button>
+            <label class="py-2 rounded bg-woodBar text-xs text-xuan border border-bronze/60 text-center cursor-pointer">
+              导入 JSON 恢复
+              <input id="inputImportJSON" type="file" accept=".json" class="hidden" />
+            </label>
+            <button id="btnExportMD" class="py-2 rounded bg-cinnabar text-xs text-xuanLight font-bold border border-goldAccent/50">导出 Markdown 年鉴</button>
+            <button id="btnResetDemo" class="py-2 rounded bg-xuanDeep text-xs text-cinnabar border border-cinnabar/40">重设玉简</button>
+          </div>
+        </div>
+
+        <!-- Achievements -->
+        <div class="scroll-panel rounded-xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold text-inkText border-b border-bronze/25 pb-2">江湖印记 · 人生称号</h2>
+          <div id="achievementsGrid" class="grid grid-cols-2 gap-2"></div>
+        </div>
+
+        <!-- Timeline -->
+        <div class="scroll-panel rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between border-b border-bronze/25 pb-2">
+            <h2 class="text-sm font-bold text-inkText">生平履历卷轴</h2>
+            <span id="archiveCountBadge" class="text-[11px] text-inkMuted"></span>
+          </div>
+          <div id="archiveTimeline" class="space-y-2.5 border-l-2 border-bronze/40 pl-3.5 ml-1"></div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Always-Visible Mobile App Bottom Navigation Bar -->
+    <nav id="bottomNav" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[440px] z-30 border-t-2 border-bronze/80 bg-woodBar/95 backdrop-blur-lg bottom-nav-wrap shadow-2xl transition-all">
+      <div class="grid grid-cols-5 h-16 items-center">
+        <button data-tab="character" class="mobile-tab-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xuanDeep/60 transition">
+          <i data-lucide="user-round" class="w-4 h-4"></i>
+          <span class="text-[11px] font-semibold">人物</span>
+        </button>
+        <button data-tab="guide" class="mobile-tab-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xuanDeep/60 transition">
+          <i data-lucide="map" class="w-4 h-4"></i>
+          <span class="text-[11px] font-semibold">问道</span>
+        </button>
+        <button data-tab="quests" class="mobile-tab-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xuanDeep/60 transition">
+          <i data-lucide="scroll" class="w-4 h-4"></i>
+          <span class="text-[11px] font-semibold">历练</span>
+        </button>
+        <button data-tab="mastery" class="mobile-tab-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xuanDeep/60 transition">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="text-[11px] font-semibold">功法</span>
+        </button>
+        <button data-tab="archive" class="mobile-tab-btn min-h-[48px] flex flex-col items-center justify-center gap-0.5 text-xuanDeep/60 transition">
+          <i data-lucide="bookmark" class="w-4 h-4"></i>
+          <span class="text-[11px] font-semibold">生平</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- MODAL 1: 18-QUESTION ASSESSMENT (Bottom Sheet on Mobile) -->
+  <div id="modalAssessment" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="scroll-panel sheet-up w-full max-w-[460px] max-h-[92vh] rounded-t-2xl sm:rounded-xl flex flex-col overflow-hidden">
+      <div class="wood-rod px-4 py-3.5 flex items-center justify-between gap-2">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-calligraphy text-lg text-goldAccent">问心定基 · 十八题评测</span>
+            <span id="assessStepBadge" class="text-[10px] font-sans px-1.5 py-0.5 rounded bg-goldAccent/20 text-goldAccent border border-goldAccent/40">1 / 7</span>
+          </div>
+          <p class="text-[10px] text-xuanDeep/75 mt-0.5">据实作答，初始映射 25–65（客观佐证最高 75）</p>
+        </div>
+        <button id="btnCloseAssessment" class="p-1.5 rounded hover:bg-white/10 text-xuanDeep" aria-label="关闭评测">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="w-full h-1.5 bg-xuanDeep">
+        <div id="assessProgressBar" class="h-full bg-cinnabar transition-all duration-300" style="width: 14%"></div>
+      </div>
+      <div id="assessBody" class="p-4 overflow-y-auto scrollbar-thin space-y-4 flex-1"></div>
+      <div class="px-4 py-3 border-t border-bronze/35 bg-xuanDeep/75 flex items-center justify-between gap-2">
+        <button id="btnAssessPrev" class="min-h-[40px] px-4 py-2 rounded-lg bg-xuanLight text-xs text-inkText border border-bronze/50 disabled:opacity-40">上一重</button>
+        <button id="btnAssessNext" class="min-h-[40px] px-5 py-2 rounded-lg bg-cinnabar text-xuanLight font-bold text-xs border border-goldAccent/50 shadow">下一重 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHECK-IN / PRACTICE LOG & HP BOTTOM SHEET -->
+  <div id="modalLog" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="scroll-panel sheet-up w-full max-w-[460px] max-h-[90vh] rounded-t-2xl sm:rounded-xl flex flex-col overflow-hidden">
+      <div class="wood-rod px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-xuan">实修打卡 &amp; 今日气血调息</h3>
+          <p class="text-[10px] text-xuanDeep/75 mt-0.5">自由记录现实行动，漏记不扣分</p>
+        </div>
+        <button id="btnCloseLog" class="p-1.5 rounded hover:bg-white/10 text-xuanDeep"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto scrollbar-thin space-y-4">
+        <div class="space-y-1.5">
+          <label for="logNaturalInput" class="text-xs font-bold text-inkText">自然语言实修随笔（可选）</label>
+          <textarea id="logNaturalInput" rows="3" placeholder="例如：今日精读两篇文献，写了一小时 Python，傍晚慢跑 3 公里。" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText placeholder-inkMuted/60 focus:outline-none focus:border-cinnabar"></textarea>
+          <div id="logParsedTags" class="flex flex-wrap gap-1.5 pt-0.5"></div>
+        </div>
+
+        <div class="slip-card rounded-lg p-3.5 space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-inkText">同步更新气血 HP（EWMA 平滑）</span>
+            <label class="flex items-center gap-1.5 text-[11px] text-inkMuted cursor-pointer">
+              <input id="chkUpdateHP" type="checkbox" checked class="rounded accent-cinnabar" />
+              <span>计入今日</span>
+            </label>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <div class="flex justify-between text-inkText mb-1"><span>睡眠规律与时长（40%）</span><span id="valSleep" class="text-vit font-bold font-sans">80</span></div>
+              <input id="sliderSleep" type="range" min="20" max="100" value="80" class="w-full accent-cinnabar" />
+            </div>
+            <div>
+              <div class="flex justify-between text-inkText mb-1"><span>饮食均衡度（30%）</span><span id="valDiet" class="text-agi font-bold font-sans">80</span></div>
+              <input id="sliderDiet" type="range" min="20" max="100" value="80" class="w-full accent-jade" />
+            </div>
+            <div>
+              <div class="flex justify-between text-inkText mb-1"><span>精力恢复与负荷平衡（30%）</span><span id="valRecovery" class="text-intl font-bold font-sans">80</span></div>
+              <input id="sliderRecovery" type="range" min="20" max="100" value="80" class="w-full accent-intl" />
+            </div>
+          </div>
+          <p id="hpPreviewFormula" class="text-[11px] text-inkMuted"></p>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-bronze/35 bg-xuanDeep/60 flex justify-end gap-2">
+        <button id="btnCancelLog" class="min-h-[40px] px-4 py-2 rounded-lg bg-xuanLight text-xs text-inkText border border-bronze/50">取消</button>
+        <button id="btnSaveLog" class="min-h-[40px] px-5 py-2 rounded-lg bg-cinnabar text-xuanLight font-bold text-xs border border-goldAccent/50">落印存录</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: QUEST VERIFICATION & SETTLEMENT -->
+  <div id="modalVerify" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="scroll-panel sheet-up w-full max-w-[460px] max-h-[90vh] rounded-t-2xl sm:rounded-xl flex flex-col overflow-hidden">
+      <div class="wood-rod px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold text-xuan">悟道验证 · 根骨结算（V1.4 公式）</h3>
+          <p id="verifyQuestTitle" class="text-[10px] text-goldAccent mt-0.5"></p>
+        </div>
+        <button id="btnCloseVerify" class="p-1.5 rounded hover:bg-white/10 text-xuanDeep"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="verifyBody" class="p-4 overflow-y-auto scrollbar-thin space-y-3.5"></div>
+      <div class="px-4 py-3 border-t border-bronze/35 bg-xuanDeep/60 flex justify-end gap-2">
+        <button id="btnCancelVerify" class="min-h-[40px] px-4 py-2 rounded-lg bg-xuanLight text-xs text-inkText border border-bronze/50">暂缓</button>
+        <button id="btnConfirmVerify" class="min-h-[40px] px-5 py-2 rounded-lg bg-cinnabar text-xuanLight font-bold text-xs border border-goldAccent/50">确认验证结算</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD CUSTOM SKILL -->
+  <div id="modalAddSkill" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="scroll-panel sheet-up w-full max-w-[440px] rounded-t-2xl sm:rounded-xl overflow-hidden">
+      <div class="wood-rod px-4 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-xuan">录入自创功法 / 技艺</h3>
+        <button id="btnCloseAddSkill" class="p-1.5 rounded hover:bg-white/10 text-xuanDeep"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <div>
+          <label for="inputSkillName" class="block text-xs font-bold text-inkText mb-1">技艺名称</label>
+          <input id="inputSkillName" type="text" placeholder="例如：Python 数据分析、游泳、摄影" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText focus:outline-none focus:border-cinnabar" />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="inputSkillAttr" class="block text-xs font-bold text-inkText mb-1">归属根骨</label>
+            <select id="inputSkillAttr" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText">
+              <option value="VIT">生命 VIT</option>
+              <option value="INT" selected>智力 INT</option>
+              <option value="AGI">敏捷 AGI</option>
+              <option value="STR">力量 STR</option>
+              <option value="SPI">精神 SPI</option>
+              <option value="CHA">魅力 CHA</option>
+            </select>
+          </div>
+          <div>
+            <label for="inputSkillLevel" class="block text-xs font-bold text-inkText mb-1">当前境界</label>
+            <select id="inputSkillLevel" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText">
+              <option value="1">Lv.1 认知入门</option>
+              <option value="2">Lv.2 基础运用</option>
+              <option value="3">Lv.3 独立实践</option>
+              <option value="4">Lv.4 熟练精通</option>
+              <option value="5">Lv.5 创造与传授</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-bronze/35 bg-xuanDeep/60 flex justify-end gap-2">
+        <button id="btnCancelAddSkill" class="min-h-[40px] px-4 py-2 rounded-lg bg-xuanLight text-xs text-inkText border border-bronze/50">取消</button>
+        <button id="btnSaveSkill" class="min-h-[40px] px-4 py-2 rounded-lg bg-cinnabar text-xuanLight font-bold text-xs">录入功法阁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: PEACEFUL RETIREMENT -->
+  <div id="modalRetire" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4">
+    <div class="scroll-panel sheet-up w-full max-w-[440px] rounded-t-2xl sm:rounded-xl overflow-hidden">
+      <div class="wood-rod px-4 py-3.5 flex items-center justify-between">
+        <h3 class="text-sm font-bold text-xuan">和平归隐 · 调整历练</h3>
+        <button id="btnCloseRetire" class="p-1.5 rounded hover:bg-white/10 text-xuanDeep"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-4 space-y-3">
+        <p class="text-xs text-inkText/90 leading-relaxed">察觉一项历练不再契合当下心境，本身便是清醒的自我觉知。系统绝不标记为「失败」，过往印记永久封存于生平志。</p>
+        <textarea id="inputRetireNote" rows="3" placeholder="留一句取舍心语（可选）" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText focus:outline-none focus:border-cinnabar"></textarea>
+      </div>
+      <div class="px-4 py-3 border-t border-bronze/35 bg-xuanDeep/60 flex justify-end gap-2">
+        <button id="btnCancelRetire" class="min-h-[40px] px-4 py-2 rounded-lg bg-xuanLight text-xs text-inkText border border-bronze/50">取消</button>
+        <button id="btnConfirmRetire" class="min-h-[40px] px-4 py-2 rounded-lg bg-woodBar text-xuan font-bold text-xs border border-bronze">确认归隐</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 w-[90%] max-w-[380px]">
+    <div id="toastContent" class="px-4 py-2.5 rounded-lg bg-woodBar border-2 border-goldAccent/80 text-xs text-xuan shadow-2xl text-center font-semibold"></div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'awaken_v14_state_v1';
+
+      // Quick one-tap mobile check-in actions
+      const QUICK_ACTIONS = [
+        { id: 'qa_sleep', label: '规律睡眠', attr: 'VIT', hpBoost: { sleep: 90 }, text: '完成规律充足睡眠（≥7小时）' },
+        { id: 'qa_diet', label: '均衡饮食', attr: 'VIT', hpBoost: { diet: 88 }, text: '保持蔬果、全谷物与优质蛋白均衡饮食' },
+        { id: 'qa_study', label: '深度研习', attr: 'INT', hpBoost: null, text: '完成专注深度学习 / 文献精读 / 编程实践' },
+        { id: 'qa_cardio', label: '有氧运动', attr: 'AGI', hpBoost: { recovery: 86 }, text: '完成有氧慢跑 / 游泳 / 球类锻炼' },
+        { id: 'qa_strength', label: '力量训练', attr: 'STR', hpBoost: { recovery: 85 }, text: '完成基础抗阻 / 自重力量训练' },
+        { id: 'qa_art', label: '精神滋养', attr: 'SPI', hpBoost: { recovery: 88 }, text: '阅读文学 / 观影 / 看展 / 创意表达' },
+        { id: 'qa_social', label: '协作分享', attr: 'CHA', hpBoost: null, text: '参与团队协作 / 组织活动 / 深度交流' }
+      ];
+
+      const ATTRS = {
+        VIT: {
+          key: 'VIT', name: '生命', en: 'Vitality', color: '#B03A2E', graceDays: 60, lambda: 0.03,
+          guideTitle: '学会照顾自己的身体',
+          guideBasis: '规律作息、均衡饮食、劳逸结合与恢复管理',
+          guideRef: 'AASM（成人 ≥7h 规律睡眠）、Harvard Healthy Eating Plate、WHO 2020 久坐干预建议',
+          subs: [
+            { key: 'W', name: '作息与睡眠', weight: 0.40 },
+            { key: 'N', name: '饮食均衡度', weight: 0.35 },
+            { key: 'H', name: '恢复与健康', weight: 0.25 }
+          ]
+        },
+        INT: {
+          key: 'INT', name: '智力', en: 'Intelligence', color: '#285B8F', graceDays: 45, lambda: 0.03,
+          guideTitle: '建立理解世界与解决问题的能力',
+          guideBasis: '逻辑批判思维、跨学科知识框架、独立应用与输出',
+          guideRef: 'Bloom 修订认知分类、AAC&U Critical Thinking VALUE Rubric',
+          subs: [
+            { key: 'L', name: '逻辑批判', weight: 0.30 },
+            { key: 'K', name: '知识储备', weight: 0.35 },
+            { key: 'U', name: '应用输出', weight: 0.35 }
+          ]
+        },
+        AGI: {
+          key: 'AGI', name: '敏捷', en: 'Agility', color: '#2A7B62', graceDays: 30, lambda: 0.05,
+          guideTitle: '拥有良好的身体活动与心肺能力',
+          guideBasis: '有氧耐力、协调柔韧与可持续的专项运动习惯',
+          guideRef: 'WHO 2020 身体活动指南（每周 150–300 分钟中等强度有氧）',
+          subs: [
+            { key: 'E', name: '心肺耐力', weight: 0.40 },
+            { key: 'C', name: '协调柔韧', weight: 0.30 },
+            { key: 'M', name: '运动持续', weight: 0.30 }
+          ]
+        },
+        STR: {
+          key: 'STR', name: '力量', en: 'Strength', color: '#A86424', graceDays: 30, lambda: 0.05,
+          guideTitle: '发展身体力量、动作规范与稳定性',
+          guideBasis: '主要肌群抗阻训练、标准动作轨线与周期化恢复',
+          guideRef: 'WHO 2020 肌力指南（每周 ≥2 天）、ACSM 抗阻训练指南',
+          subs: [
+            { key: 'F', name: '基础肌力', weight: 0.45 },
+            { key: 'S', name: '动作规范', weight: 0.30 },
+            { key: 'R', name: '科学恢复', weight: 0.25 }
+          ]
+        },
+        SPI: {
+          key: 'SPI', name: '精神', en: 'Spirit', color: '#6C468F', graceDays: 60, lambda: 0.03,
+          guideTitle: '丰富内在世界、审美与创造表达',
+          guideBasis: '文学历史哲学积淀、艺术与城市探索、独立创意表达',
+          guideRef: 'OECD Cultural Participation、Global Flourishing Study 艺术参与指标',
+          subs: [
+            { key: 'A', name: '人文审美', weight: 0.40 },
+            { key: 'X', name: '文化探索', weight: 0.30 },
+            { key: 'P', name: '创意表达', weight: 0.30 }
+          ]
+        },
+        CHA: {
+          key: 'CHA', name: '魅力', en: 'Charisma', color: '#A4426B', graceDays: 45, lambda: 0.03,
+          guideTitle: '学会与他人建立深度连接并共创价值',
+          guideBasis: '倾听与结构化表达、团队履责协作、组织与影响力实践',
+          guideRef: 'AAC&U Oral Communication & Teamwork VALUE Rubrics',
+          subs: [
+            { key: 'G', name: '沟通共情', weight: 0.35 },
+            { key: 'T', name: '协作履责', weight: 0.35 },
+            { key: 'I', name: '组织影响', weight: 0.30 }
+          ]
+        }
+      };
+
+      const ATTR_ORDER = ['VIT', 'INT', 'AGI', 'STR', 'SPI', 'CHA'];
+
+      const QUESTION_BANK = [
+        { id: 'Q1', attr: 'VIT', sub: 'W', prompt: '近 30 天，你的入睡规律与每晚睡眠时长更接近哪种状态？', basis: '参考 AASM 成人健康睡眠建议（≥7 小时规律睡眠）', options: [
+          { score: 25, label: '甲', text: '经常熬夜或不足 6 小时，作息极不固定' },
+          { score: 40, label: '乙', text: '多数在 6–7 小时，工作日与周末时差 >2 小时' },
+          { score: 55, label: '丙', text: '大多数夜晚睡够 7–9 小时，作息基本规律' },
+          { score: 65, label: '丁', text: '长期保持 ≥7 小时规律睡眠，偏差在 ±30 分钟内' }
+        ]},
+        { id: 'Q2', attr: 'VIT', sub: 'N', prompt: '参照健康餐盘结构，你的日常饮食搭配更接近哪一档？', basis: '参考 Harvard Healthy Eating Plate', options: [
+          { score: 25, label: '甲', text: '经常漏餐、重油高糖或极端节食，很少吃蔬果' },
+          { score: 40, label: '乙', text: '三餐大体规律，但精制主食偏多、蔬果蛋白不足' },
+          { score: 55, label: '丙', text: '多数正餐兼顾蔬果、优质蛋白与主食，少喝含糖饮料' },
+          { score: 65, label: '丁', text: '稳定保持多样蔬果、全谷物与优质蛋白搭配，饮水充足' }
+        ]},
+        { id: 'Q3', attr: 'VIT', sub: 'H', prompt: '面对久坐、疲劳与日常健康管理，你通常如何处理？', basis: '参考 WHO 久坐干预与主动恢复原则', options: [
+          { score: 25, label: '甲', text: '很少关注身体信号，常连续熬夜或久坐不动' },
+          { score: 40, label: '乙', text: '疲劳后会补觉，但缺乏主动拉伸、午休或体检习惯' },
+          { score: 55, label: '丙', text: '有意识打断久坐、安排休息，了解基本营养与作息常识' },
+          { score: 65, label: '丁', text: '主动调节负荷并留出恢复日，定期体检且懂基础急救' }
+        ]},
+        { id: 'Q4', attr: 'INT', sub: 'L', prompt: '面对复杂观点或热点信息时，你的思考习惯更接近？', basis: '参考 AAC&U Critical Thinking VALUE Rubric', options: [
+          { score: 25, label: '甲', text: '容易凭第一印象或情绪接受主流说法' },
+          { score: 40, label: '乙', text: '会偶尔怀疑，但较少主动查证原始信源' },
+          { score: 55, label: '丙', text: '习惯核查事实来源、拆解论证逻辑并比较不同视角' },
+          { score: 65, label: '丁', text: '能系统识别逻辑谬误与偏差，形成独立有据的判断' }
+        ]},
+        { id: 'Q5', attr: 'INT', sub: 'K', prompt: '过去半年，你在专业或跨学科领域的系统学习程度？', basis: '参考 Bloom 修订认知分类', options: [
+          { score: 25, label: '甲', text: '几乎停留在碎片浏览，未系统读完专业书或课程' },
+          { score: 40, label: '乙', text: '零散学习过若干主题，记住部分概念但未成体系' },
+          { score: 55, label: '丙', text: '系统学完至少 1–2 门课程或专业著作，能梳理框架' },
+          { score: 65, label: '丁', text: '持续跨主题深度阅读/文献精读，建立个人知识体系' }
+        ]},
+        { id: 'Q6', attr: 'INT', sub: 'U', prompt: '你将所学知识转化为真实产出或解决问题的能力？', basis: '参考 Bloom 修订认知分类（应用与创造）', options: [
+          { score: 25, label: '甲', text: '以被动输入为主，很少动手实践或输出' },
+          { score: 40, label: '乙', text: '能照着教程复现基础步骤，遇到报错较难独立解决' },
+          { score: 55, label: '丙', text: '能独立运用所学解决日常工作/学习中的真实问题' },
+          { score: 65, label: '丁', text: '已独立完成可复用的项目、论文、代码工具或原创分析' }
+        ]},
+        { id: 'Q7', attr: 'AGI', sub: 'E', prompt: '近 30 天，你每周进行中等或高强度有氧运动的累计时长？', basis: '参考 WHO 2020 成人有氧指南', options: [
+          { score: 25, label: '甲', text: '几乎不运动，每周有氧不足 30 分钟' },
+          { score: 40, label: '乙', text: '偶尔快走或慢跑，每周约 30–90 分钟' },
+          { score: 55, label: '丙', text: '接近或达到每周 150 分钟中等强度（或 75 分钟高强度）' },
+          { score: 65, label: '丁', text: '稳定保持每周 150–300 分钟中等强度（或等效高强度）' }
+        ]},
+        { id: 'Q8', attr: 'AGI', sub: 'C', prompt: '你的身体协调性、敏捷度与关节活动度目前处于？', basis: '参考 WHO 多元身体活动与协调基准', options: [
+          { score: 25, label: '甲', text: '久坐僵硬明显，很少做拉伸或协调类活动' },
+          { score: 40, label: '乙', text: '偶尔简单拉伸，但对球类、跳绳等协调动作较生疏' },
+          { score: 55, label: '丙', text: '具备良好基本协调与柔韧性，运动前后能主动热身拉伸' },
+          { score: 65, label: '丁', text: '身体控制与敏捷反应出色，能流畅驾驭步法/协调专项' }
+        ]},
+        { id: 'Q9', attr: 'AGI', sub: 'M', prompt: '你是否掌握并长期坚持至少一项有氧或技巧类运动？', basis: '长期主义运动习惯评估', options: [
+          { score: 25, label: '甲', text: '尚未找到适合自己的运动项目' },
+          { score: 40, label: '乙', text: '尝试过跑步/游泳/球类等，但常中断超过一个月' },
+          { score: 55, label: '丙', text: '拥有 1 项固定运动爱好，近 3 个月保持每周稳定参与' },
+          { score: 65, label: '丁', text: '熟练掌握 1–2 项运动技能并坚持半年以上，能自定节奏' }
+        ]},
+        { id: 'Q10', attr: 'STR', sub: 'F', prompt: '你目前的肌力训练频率与基础自重/抗阻能力？', basis: '参考 WHO 2020 肌力指南（每周 ≥2 天）', options: [
+          { score: 25, label: '甲', text: '几乎不做力量训练，完成基础自重动作较吃力' },
+          { score: 40, label: '乙', text: '偶尔做居家俯卧撑/深蹲，每周不足 1 次' },
+          { score: 55, label: '丙', text: '每周 ≥2 次覆盖主要肌群的力量训练，动作标准' },
+          { score: 65, label: '丁', text: '长期每周 2–4 次系统抗阻训练，上下肢与核心扎实' }
+        ]},
+        { id: 'Q11', attr: 'STR', sub: 'S', prompt: '你对基础力量动作（推、拉、蹲、核心稳定）的掌握？', basis: '参考 ACSM 抗阻动作规范', options: [
+          { score: 25, label: '甲', text: '不太了解动作要领，发力时容易腰背代偿或不适' },
+          { score: 40, label: '乙', text: '知道基本姿势，但负重或疲劳时容易变形' },
+          { score: 55, label: '丙', text: '掌握常见复合动作标准轨线与呼吸配合，核心稳定' },
+          { score: 65, label: '丁', text: '动作控制精准、关节中立位意识强，能自我纠错防伤' }
+        ]},
+        { id: 'Q12', attr: 'STR', sub: 'R', prompt: '你在力量训练计划与恢复管理方面的认知实践？', basis: '参考 ACSM 渐进超负荷与恢复指南', options: [
+          { score: 25, label: '甲', text: '无计划意识，想到就练或一次练到极度酸痛' },
+          { score: 40, label: '乙', text: '会跟着视频训练，但不清楚组数、负荷与肌群分化' },
+          { score: 55, label: '丙', text: '了解渐进超负荷与肌群分化，会安排训练间隔休息' },
+          { score: 65, label: '丁', text: '能结合精力制定周期化计划，兼顾蛋白补充与主动恢复' }
+        ]},
+        { id: 'Q13', attr: 'SPI', sub: 'A', prompt: '过去一年，你深度接触文学、历史、哲学、经典电影或音乐的频率？', basis: '参考 OECD & Global Flourishing Study 文化参与指标', options: [
+          { score: 25, label: '甲', text: '几乎不接触，休闲以短视频或碎片娱乐为主' },
+          { score: 40, label: '乙', text: '每年数次，偶尔在推荐下读一本书或看一部经典片' },
+          { score: 55, label: '丙', text: '每月 1–3 次，有意识选择优质书籍、电影或人文内容' },
+          { score: 65, label: '丁', text: '每周 ≥1 次稳定滋养，已形成清晰个人审美偏好' }
+        ]},
+        { id: 'Q14', attr: 'SPI', sub: 'X', prompt: '过去一年，你主动走进展览、剧场、音乐会或探索新地点的频率？', basis: '参考 Global Flourishing Study 线下探索指标', options: [
+          { score: 25, label: '甲', text: '几乎没有参与过线下文化艺术或主动探索活动' },
+          { score: 40, label: '乙', text: '每年 1–3 次，多为顺路或他人邀约参加' },
+          { score: 55, label: '丙', text: '每季度数次，会主动规划观展、演出或城市/自然探索' },
+          { score: 65, label: '丁', text: '每月均有主动探索，善于在旅行与艺术现场深度体验' }
+        ]},
+        { id: 'Q15', attr: 'SPI', sub: 'P', prompt: '你通过写作、影评、摄影、绘画、演奏等方式表达内在感受的习惯？', basis: '参考 OECD 主动艺术创作参与维度', options: [
+          { score: 25, label: '甲', text: '几乎不记录感受，也未尝试过任何创意表达' },
+          { score: 40, label: '乙', text: '偶尔发简短动态或随手拍，很少系统整理思考' },
+          { score: 55, label: '丙', text: '每月会写下读后感、影评、随笔或创作个人作品' },
+          { score: 65, label: '丁', text: '持续进行高质量原创表达或艺术实践，拥有作品集' }
+        ]},
+        { id: 'Q16', attr: 'CHA', sub: 'G', prompt: '在一对一交流或公开表达中，你的倾听与表达表现？', basis: '参考 AAC&U Oral Communication VALUE Rubric', options: [
+          { score: 25, label: '甲', text: '较难清晰表达观点，或在讨论中容易紧张/忽略他人感受' },
+          { score: 40, label: '乙', text: '日常沟通顺畅，但在复杂议题或公开汇报时缺乏条理' },
+          { score: 55, label: '丙', text: '能结构化清晰表达核心观点，同时耐心倾听回应他人' },
+          { score: 65, label: '丁', text: '在多元听众或分歧场景下仍能从容表达、建立信任共识' }
+        ]},
+        { id: 'Q17', attr: 'CHA', sub: 'T', prompt: '在团队、课题组或社群合作中，你通常扮演怎样的角色？', basis: '参考 AAC&U Teamwork VALUE Rubric', options: [
+          { score: 25, label: '甲', text: '习惯单打独斗，较少参与多人协作' },
+          { score: 40, label: '乙', text: '能按要求完成分配任务，但较少主动同步进度或补位' },
+          { score: 55, label: '丙', text: '稳定可靠兑现承诺，能建设性反馈并主动协助同伴' },
+          { score: 65, label: '丁', text: '关键节点敢于担当，化解协作摩擦并显著提升团队效率' }
+        ]},
+        { id: 'Q18', attr: 'CHA', sub: 'I', prompt: '过去半年，你主动发起或组织活动、项目与公共讨论的经历？', basis: '现实组织领导力行为锚点', options: [
+          { score: 25, label: '甲', text: '基本不主动发起或组织任何集体活动' },
+          { score: 40, label: '乙', text: '参与过协助执行，但尚未独立统筹过完整活动或项目' },
+          { score: 55, label: '丙', text: '独立组织或牵头过 1–2 次活动、分享会或小型团队项目' },
+          { score: 65, label: '丁', text: '多次主导跨人协作项目或社群活动，有效整合资源带动他人' }
+        ]}
+      ];
+
+      const KNOWLEDGE_DOMAINS = [
+        { id: 'nat_sci', name: '自然科学', subtitle: '格物致知', attr: 'INT', status: 2, concepts: ['科学方法论', '物化基础', '生命生态'] },
+        { id: 'math_logic', name: '数学与逻辑', subtitle: '推演规律', attr: 'INT', status: 2, concepts: ['概率统计', '形式逻辑', '批判论证'] },
+        { id: 'soc_sci', name: '社会科学', subtitle: '经世济民', attr: 'CHA', status: 1, concepts: ['经济学直觉', '社会心理', '制度组织'] },
+        { id: 'lit_hist', name: '文学与历史', subtitle: '鉴古知今', attr: 'SPI', status: 2, concepts: ['近现代史', '经典叙事', '史料互证'] },
+        { id: 'phil_art', name: '哲学与艺术', subtitle: '问道审美', attr: 'SPI', status: 2, concepts: ['电影流派', '视觉建筑', '伦理存在'] },
+        { id: 'tech_tool', name: '技术与工具', subtitle: '器以载道', attr: 'INT', status: 3, concepts: ['Python', '数据可视化', 'AI 工作流'] },
+        { id: 'life_know', name: '生活知识', subtitle: '养生调息', attr: 'VIT', status: 2, concepts: ['睡眠节律', '健康餐盘', '急救理财'] },
+        { id: 'pro_field', name: '专业学科', subtitle: '深耕一脉', attr: 'INT', status: 3, concepts: ['文献精读', '实验建模', '学术表达'] },
+        { id: 'comm_collab', name: '沟通与协作', subtitle: '纵横合纵', attr: 'CHA', status: 1, concepts: ['结构表达', '非暴力沟通', '项目协调'] }
+      ];
+
+      const DOMAIN_STATUS_LABELS = ['未涉足', '初窥', '已立基', '深修'];
+      const DOMAIN_STATUS_COLORS = [
+        'bg-stone-200/80 text-stone-600 border-stone-400/50',
+        'bg-sky-900/10 text-intl border-intl/40',
+        'bg-amber-800/10 text-str border-str/40',
+        'bg-emerald-900/10 text-jade border-jade/45'
+      ];
+
+      const SEED_QUESTS = [
+        { id: 'seed_sleep', title: '建立稳定的睡眠与恢复节律', category: '习惯养成', primaryAttr: 'VIT', targetDays: 90, growthValue: '稳定昼夜节律，提升白天专注度与身体恢复效率。', skills: ['睡眠管理', '精力恢复'], subKeys: ['W', 'H'], milestones: ['确定适合自己的入睡/起床时间窗', '连续 4 周工作日与周末时差收敛至 1 小时内', '习惯稳定进入 Stage 3，不再依赖闹钟强迫'], verification: '连续 8 周睡眠规律稳定且白天精力明显改善' },
+        { id: 'seed_discipline', title: '系统掌握一门实用学科或工具', category: '能力修炼', primaryAttr: 'INT', targetDays: 180, growthValue: '建立可迁移的系统知识框架与独立解决真实问题的能力。', skills: ['系统学习', '知识输出'], subKeys: ['K', 'U'], milestones: ['完成核心教材或课程框架梳理', '复现 2 个典型应用案例', '独立完成 1 项真实应用项目并撰写复盘'], verification: '独立交付可用成果并能清晰解释底层原理' },
+        { id: 'seed_aerobic', title: '建立长期可持续的有氧运动习惯', category: '习惯养成', primaryAttr: 'AGI', targetDays: 120, growthValue: '达到 WHO 有氧推荐基准，提升心肺耐力与情绪稳定性。', skills: ['有氧耐力', '跑步配速'], subKeys: ['E', 'M'], milestones: ['选定 1 项可持续的有氧运动并完成前 4 周磨合', '稳定达到每周 150 分钟中等强度有氧', '完成一次 5 公里或等效心肺耐力复测'], verification: '连续 3 个月稳定保持周频次并通过耐力复测' },
+        { id: 'seed_strength', title: '建立科学的基础力量训练能力', category: '能力修炼', primaryAttr: 'STR', targetDays: 180, growthValue: '掌握安全规范的抗阻动作，提升核心稳定与基础肌力。', skills: ['力量训练', '动作规范'], subKeys: ['F', 'S', 'R'], milestones: ['熟练掌握推、拉、蹲、核心稳定标准动作模式', '连续 8 周保持每周 ≥2 次全身肌群训练', '达成设定的安全力量复测目标且无运动损伤'], verification: '标准动作质量过关且通过阶段肌力复测' },
+        { id: 'seed_film', title: '建立个人电影与艺术鉴赏体系', category: '人生探索', primaryAttr: 'SPI', targetDays: 240, growthValue: '拓宽审美视野，形成独立而细腻的文化感知与表达。', skills: ['电影鉴赏', '深度影评'], subKeys: ['A', 'X', 'P'], milestones: ['梳理跨越 5 个年代/地区的个人观影清单', '完成 5 部代表作视听语言与主题比较笔记', '累计沉淀 ≥10 篇深度表达并总结个人审美坐标'], verification: '完成跨流派观影体系并产出可回顾的个人评述集' },
+        { id: 'seed_team', title: '主导或深度协作完成一次团队项目', category: '人生目标', primaryAttr: 'CHA', targetDays: 120, growthValue: '在真实责任与多人协作中磨炼沟通、统筹与领导力。', skills: ['团队协作', '项目组织'], subKeys: ['G', 'T', 'I'], milestones: ['明确项目目标与个人核心职责边界', '组织至少 2 次高效进度同步或难点协调会', '推动项目完整交付并完成协作成员反馈复盘'], verification: '真实项目落地交付并获得同伴正向协作反馈' }
+      ];
+
+      const HABIT_STAGES = [
+        { stage: 1, name: '初动 · 开始行动', desc: '降低启动门槛，找到最小可行方式' },
+        { stage: 2, name: '成律 · 建立规律', desc: '减少执行阻力，形成初步周节奏' },
+        { stage: 3, name: '稳行 · 稳定实践', desc: '减少提醒，自然融入正常生活' },
+        { stage: 4, name: '自化 · 逐渐自动化', desc: '关闭日常提醒，仅月度轻确认' },
+        { stage: 5, name: '融生 · 融入生活（已毕业）', desc: '正式归档为已建立的生活习惯' }
+      ];
+
+      const SKILL_LEVEL_NAMES = ['', 'Lv.1 认知入门', 'Lv.2 基础运用', 'Lv.3 独立实践', 'Lv.4 熟练精通', 'Lv.5 创造与传授'];
+
+      function createDefaultState() {
+        const defaultSubs = {
+          VIT: { W: 58, N: 55, H: 54 },
+          INT: { L: 62, K: 64, U: 60 },
+          AGI: { E: 42, C: 44, M: 40 },
+          STR: { F: 36, S: 40, R: 38 },
+          SPI: { A: 62, X: 58, P: 55 },
+          CHA: { G: 52, T: 54, I: 46 }
+        };
+        const scores = {};
+        ATTR_ORDER.forEach(k => { scores[k] = calcAttrFromSubs(k, defaultSubs[k]); });
+        const initScores = {
+          VIT: Math.max(25, +(scores.VIT - 2.2).toFixed(1)),
+          INT: Math.max(25, +(scores.INT - 3.0).toFixed(1)),
+          AGI: Math.max(25, +(scores.AGI - 1.5).toFixed(1)),
+          STR: Math.max(25, +(scores.STR - 1.0).toFixed(1)),
+          SPI: Math.max(25, +(scores.SPI - 2.4).toFixed(1)),
+          CHA: Math.max(25, +(scores.CHA - 1.2).toFixed(1))
+        };
+        return {
+          hasCompletedAssessment: false,
+          profile: {
+            nickname: '觉醒者 · 玩家 001',
+            awakenedDays: 28,
+            hideClassBadge: false,
+            hpState: 82,
+            hpComponents: { sleep: 84, diet: 80, recovery: 82 },
+            initialScores: initScores,
+            currentScores: scores,
+            peakScores: { ...scores },
+            subScores: defaultSubs
+          },
+          selectedAttr: 'INT',
+          todayCheckedIds: {}, // { 'YYYY-MM-DD': ['qa_sleep', ...] }
+          knowledgeStatus: Object.fromEntries(KNOWLEDGE_DOMAINS.map(d => [d.id, d.status])),
+          quests: [
+            {
+              id: 'q_python_demo', title: '掌握 Python 科研数据处理与自动化', category: '能力修炼', status: 'active',
+              primaryAttr: 'INT', subKeys: ['K', 'U'], conditionalAttr: { attr: 'CHA', note: '若在课题组分享教程可获额外魅力成长' },
+              targetDays: 180, elapsedDays: 42, growthValue: '建立基础编程思维、数据清洗可视化与科研自动化能力。',
+              skills: ['Python 基础', '数据处理', '科研自动化'],
+              milestones: [
+                { id: 'm1', title: '掌握 Python 基础语法与环境配置', done: true },
+                { id: 'm2', title: '熟练使用 pandas / matplotlib 完成数据清洗与绘图', done: true },
+                { id: 'm3', title: '自动化复现一套真实实验数据处理流程', done: false },
+                { id: 'm4', title: '独立完成可复用科研脚本并撰写说明文档', done: false }
+              ],
+              verification: '独立编写、运行、调试科研数据处理脚本并解释原理', habitStage: null, retireNote: ''
+            },
+            {
+              id: 'q_strength_demo', title: '建立可持续的基础力量训练习惯', category: '习惯养成', status: 'active',
+              primaryAttr: 'STR', subKeys: ['F', 'S', 'R'], conditionalAttr: null,
+              targetDays: 180, elapsedDays: 28, growthValue: '建立每周 ≥2 次安全科学的全身力量训练节奏。',
+              skills: ['力量训练', '核心稳定'],
+              milestones: [
+                { id: 'ms1', title: '掌握俯卧撑、深蹲、划船与平板支撑标准动作', done: true },
+                { id: 'ms2', title: '连续 4 周保持每周 ≥2 次全身肌群训练', done: false },
+                { id: 'ms3', title: '完成 90 天肌力与动作规范复测', done: false }
+              ],
+              verification: '动作规范无代偿，并稳定进入习惯 Stage 3 以上', habitStage: 2, retireNote: ''
+            },
+            {
+              id: 'q_film_demo', title: '建立个人电影与艺术鉴赏体系', category: '人生探索', status: 'active',
+              primaryAttr: 'SPI', subKeys: ['A', 'X', 'P'], conditionalAttr: null,
+              targetDays: 240, elapsedDays: 19, growthValue: '通过跨流派观影与深度影评，滋养精神世界与独立审美。',
+              skills: ['电影鉴赏', '影评写作'],
+              milestones: [
+                { id: 'mf1', title: '制定涵盖 5 个时期/流派的观影清单', done: true },
+                { id: 'mf2', title: '完成前 5 部作品的视听语言比较笔记', done: false },
+                { id: 'mf3', title: '累计沉淀 10 篇深度随笔形成个人审美坐标', done: false }
+              ],
+              verification: '完成 10 篇有独立观点的作品比较与鉴赏笔记', habitStage: null, retireNote: ''
+            }
+          ],
+          skills: [
+            { id: 'sk1', name: '文献精读', attr: 'INT', level: 3, isCustom: false, evidenceCount: 12 },
+            { id: 'sk2', name: 'Python 编程', attr: 'INT', level: 2, isCustom: true, evidenceCount: 7 },
+            { id: 'sk3', name: '力量训练', attr: 'STR', level: 2, isCustom: false, evidenceCount: 6 },
+            { id: 'sk4', name: '有氧慢跑', attr: 'AGI', level: 2, isCustom: false, evidenceCount: 5 },
+            { id: 'sk5', name: '电影鉴赏', attr: 'SPI', level: 3, isCustom: false, evidenceCount: 9 },
+            { id: 'sk6', name: '结构化表达', attr: 'CHA', level: 2, isCustom: false, evidenceCount: 4 },
+            { id: 'sk7', name: '睡眠节律管理', attr: 'VIT', level: 3, isCustom: false, evidenceCount: 8 }
+          ],
+          archive: [
+            { id: 'ar1', type: 'milestone', date: '2026-11-28', title: '完成里程碑：熟练使用 pandas / matplotlib 完成数据清洗与绘图', summary: '归属历练「掌握 Python 科研数据处理与自动化」，已沉淀实践证据。', attrs: ['INT'] },
+            { id: 'ar2', type: 'log', date: '2026-11-26', title: '自由实修随笔', summary: '精读两篇专业文献，晚上慢跑 3 公里并保持 23:30 前规律入睡。', attrs: ['INT', 'AGI', 'VIT'] },
+            { id: 'ar3', type: 'awakening', date: '2026-11-02', title: '开启《觉醒录》生平志', summary: '确立长期主义成长原则：现实即开放世界，成长驱动而非打卡驱动。', attrs: ['VIT', 'INT', 'AGI', 'STR', 'SPI', 'CHA'] }
+          ],
+          achievements: [
+            { id: 'ach1', title: '觉醒起点', desc: '建立个人六维根骨基线并开启长期档案', unlocked: true },
+            { id: 'ach2', title: '真实验证者', desc: '通过 L2/L3 能力验证完成至少 1 项长期历练结算', unlocked: false },
+            { id: 'ach3', title: '习惯毕业礼', desc: '将 1 项良好习惯培养至 Stage 5 融入生活', unlocked: false },
+            { id: 'ach4', title: '独立创造者', desc: '将任意技艺提升至 Lv.4 熟练精通或 Lv.5 创造与传授', unlocked: false },
+            { id: 'ach5', title: '六维平衡探索', desc: '六大核心属性均稳定达到 55 分以上', unlocked: false },
+            { id: 'ach6', title: '清醒的取舍', desc: '和平调整或结束 1 项不再适合自己的目标并写下反思', unlocked: false }
+          ]
+        };
+      }
+
+      // === MATH ENGINE ===
+      function calcAttrFromSubs(attrKey, subObj) {
+        return +(ATTRS[attrKey].subs.reduce((acc, s) => acc + (subObj[s.key] || 40) * s.weight, 0)).toFixed(1);
+      }
+      function calcEta(currentScore) {
+        if (currentScore <= 50) return 1.0;
+        const ratio = Math.min(1, (currentScore - 50) / 50);
+        return +(1 - 0.60 * Math.pow(ratio, 1.4)).toFixed(3);
+      }
+      function calcSettlementDelta(attrKey, currentScore, cCoeff, subDeltas) {
+        const weighted = ATTRS[attrKey].subs.reduce((acc, s) => acc + s.weight * (subDeltas[s.key] || 0), 0);
+        const eta = calcEta(currentScore);
+        return { eta, weighted: +weighted.toFixed(3), delta: +(cCoeff * eta * weighted).toFixed(2) };
+      }
+      function computeEmergentClass(scores) {
+        const vals = ATTR_ORDER.map(k => scores[k]);
+        const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+        const maxVal = Math.max(...vals), minVal = Math.min(...vals);
+        if (minVal >= 60 && (maxVal - minVal) <= 15) return { name: '全能者 · 觉醒者', desc: '六维均衡发展，步入全面觉醒之境' };
+        const physMean = (scores.AGI + scores.STR) / 2;
+        const otherMean = (scores.VIT + scores.INT + scores.SPI + scores.CHA) / 4;
+        if (physMean - otherMean >= 8) return { name: `武者 · ${physMean >= 75 ? '宗师' : physMean >= 60 ? '武者' : '训练者'}`, desc: '敏捷与力量双维突出，体魄潜能持续精进' };
+        if (scores.INT === maxVal && scores.INT - mean >= 6) return { name: `学者 · ${scores.INT >= 80 ? '真理探索者' : scores.INT >= 65 ? '学者' : '求知者'}`, desc: '智力主导，偏向格物致知与独立输出' };
+        if (scores.SPI === maxVal && scores.SPI - mean >= 6) return { name: `吟游者 · ${scores.SPI >= 80 ? '灵感创造者' : scores.SPI >= 65 ? '吟游者' : '鉴赏者'}`, desc: '精神世界丰盈，偏向审美游历与创意表达' };
+        if (scores.CHA === maxVal && scores.CHA - mean >= 6) return { name: `领袖 · ${scores.CHA >= 80 ? '统御者' : scores.CHA >= 65 ? '领袖' : '协调者'}`, desc: '魅力主导，善于沟通合纵与团队担当' };
+        return { name: '觉醒探索者', desc: '处于多维均衡探索期，正塑造独特的人生道途' };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.profile && parsed.profile.currentScores) {
+              if (!parsed.todayCheckedIds) parsed.todayCheckedIds = {};
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return createDefaultState();
+      }
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentTab = 'character';
+      let currentQuestFilter = 'active';
+      let currentSkillFilter = 'ALL';
+      let radarChartInstance = null;
+      let pendingEvaluatedQuest = null;
+      let verifyingQuestId = null;
+      let retiringQuestId = null;
+      let selectedQuickIds = new Set();
+      let isWideMode = false;
+
+      let assessStep = 0;
+      let assessAnswers = {};
+      let assessEvidenceBonus = {};
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastContent').textContent = msg;
+        box.classList.remove('opacity-0');
+        box.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { box.classList.remove('opacity-100'); box.classList.add('opacity-0'); }, 2600);
+      }
+
+      function todayStr() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function checkAchievements() {
+        const unlock = (id) => { const a = state.achievements.find(x => x.id === id); if (a && !a.unlocked) a.unlocked = true; };
+        if (state.hasCompletedAssessment) unlock('ach1');
+        if (state.quests.some(q => q.status === 'completed')) unlock('ach2');
+        if (state.quests.some(q => q.habitStage === 5)) unlock('ach3');
+        if (state.skills.some(s => s.level >= 4)) unlock('ach4');
+        if (ATTR_ORDER.every(k => state.profile.currentScores[k] >= 55)) unlock('ach5');
+        if (state.quests.some(q => q.status === 'retired')) unlock('ach6');
+      }
+
+      function switchTab(tab) {
+        currentTab = tab;
+        document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+        const target = document.getElementById(`view-${tab}`);
+        if (target) target.classList.remove('hidden');
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tab;
+          btn.classList.toggle('text-goldAccent', active);
+          btn.classList.toggle('text-xuanDeep/60', !active);
+        });
+
+        if (tab === 'character') renderCharacter();
+        if (tab === 'guide') renderGuide();
+        if (tab === 'quests') renderQuests();
+        if (tab === 'mastery') renderMastery();
+        if (tab === 'archive') renderArchive();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function renderAll() {
+        checkAchievements();
+        saveState();
+        document.getElementById('onboardingBanner').classList.toggle('hidden', state.hasCompletedAssessment);
+        switchTab(currentTab);
+      }
+
+      function renderQuickCheckin() {
+        const t = todayStr();
+        const doneList = state.todayCheckedIds[t] || [];
+        document.getElementById('todayCheckinBadge').textContent = `今日已印 ${doneList.length} 笔`;
+
+        const grid = document.getElementById('quickCheckinChips');
+        grid.innerHTML = QUICK_ACTIONS.map(qa => {
+          const am = ATTRS[qa.attr];
+          const isDone = doneList.includes(qa.id);
+          const isPicked = selectedQuickIds.has(qa.id);
+          let cls = 'bg-xuanLight border-bronze/40 text-inkText';
+          if (isDone) cls = 'bg-jade/12 border-jade/50 text-jade';
+          else if (isPicked) cls = 'bg-cinnabar/12 border-cinnabar text-cinnabar ring-1 ring-cinnabar/30';
+          return `
+            <button type="button" data-qa="${qa.id}" class="min-h-[42px] px-2.5 py-2 rounded-lg border text-left transition flex items-center justify-between gap-1.5 ${cls}">
+              <div class="min-w-0">
+                <div class="text-xs font-bold truncate">${qa.label}</div>
+                <div class="text-[10px] opacity-80" style="color:${isDone ? '#2A7B62' : am.color}">${am.name} ${qa.attr}</div>
+              </div>
+              <span class="text-[10px] font-bold shrink-0">${isDone ? '✓ 已印' : isPicked ? '● 选中' : '+'}</span>
+            </button>
+          `;
+        }).join('');
+
+        grid.querySelectorAll('[data-qa]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.qa;
+            if (selectedQuickIds.has(id)) selectedQuickIds.delete(id);
+            else selectedQuickIds.add(id);
+            renderQuickCheckin();
+          });
+        });
+
+        const btnText = document.getElementById('quickCheckinBtnText');
+        btnText.textContent = selectedQuickIds.size > 0 ? `落印打卡（已选 ${selectedQuickIds.size} 项）` : '点选上方行动后一键落印';
+      }
+
+      function renderCharacter() {
+        renderQuickCheckin();
+
+        const p = state.profile;
+        document.getElementById('profileNickname').textContent = p.nickname;
+        document.getElementById('profileDaysText').textContent = `入世修行 · 第 ${p.awakenedDays} 日（断签不清零）`;
+
+        const cls = computeEmergentClass(p.currentScores);
+        const badge = document.getElementById('profileClassBadge');
+        badge.textContent = cls.name;
+        badge.classList.toggle('hidden', p.hideClassBadge);
+        document.getElementById('btnToggleClassVisibility').textContent = p.hideClassBadge ? '显露道号' : '隐去道号';
+
+        const hp = Math.round(p.hpState);
+        document.getElementById('hpValueDisplay').textContent = hp;
+        document.getElementById('hpProgressBar').style.width = `${hp}%`;
+        const hpTag = document.getElementById('hpStatusTag');
+        if (hp >= 80) {
+          hpTag.textContent = '气血充盈';
+          hpTag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-jade/15 text-jade border border-jade/35 font-semibold';
+        } else if (hp >= 60) {
+          hpTag.textContent = '气机平稳';
+          hpTag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-intl/15 text-intl border border-intl/35 font-semibold';
+        } else {
+          hpTag.textContent = '宜静养调息';
+          hpTag.className = 'text-[10px] px-1.5 py-0.5 rounded bg-cinnabar/15 text-cinnabar border border-cinnabar/35 font-semibold';
+        }
+        document.getElementById('hpBreakdownText').textContent = `睡眠 ${p.hpComponents.sleep} · 饮食 ${p.hpComponents.diet} · 恢复 ${p.hpComponents.recovery}`;
+
+        renderRadarChart();
+
+        const pillsGrid = document.getElementById('attrPillsGrid');
+        pillsGrid.innerHTML = ATTR_ORDER.map(k => {
+          const meta = ATTRS[k];
+          const val = p.currentScores[k];
+          const diff = +(val - p.initialScores[k]).toFixed(1);
+          const isSel = state.selectedAttr === k;
+          return `
+            <button data-select-attr="${k}" class="p-2 rounded-lg border text-left transition ${isSel ? 'bg-xuanLight border-cinnabar shadow ring-1 ring-cinnabar/30' : 'bg-xuanLight/70 border-bronze/40'}">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold" style="color:${meta.color}">${meta.name}</span>
+                <span class="text-[10px] font-sans text-inkMuted">${k}</span>
+              </div>
+              <div class="mt-0.5 flex items-baseline gap-1 font-sans">
+                <span class="text-sm font-bold text-inkText">${val.toFixed(1)}</span>
+                ${diff > 0 ? `<span class="text-[10px] font-semibold text-jade">+${diff}</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        pillsGrid.querySelectorAll('[data-select-attr]').forEach(btn => {
+          btn.addEventListener('click', () => { state.selectedAttr = btn.dataset.selectAttr; renderCharacter(); });
+        });
+
+        const selKey = state.selectedAttr;
+        const meta = ATTRS[selKey];
+        const curVal = p.currentScores[selKey];
+        const peakVal = Math.max(curVal, p.peakScores[selKey] || curVal);
+        const floorVal = Math.max(20, +(peakVal * 0.7).toFixed(1));
+        const eta = calcEta(curVal);
+        const subs = p.subScores[selKey];
+
+        document.getElementById('attrDetailPanel').innerHTML = `
+          <div class="flex flex-wrap items-center justify-between gap-1">
+            <span class="text-xs font-bold text-inkText">${meta.name}（${meta.key}）三重子维</span>
+            <span class="text-[10px] font-sans text-inkMuted">η=${eta} · 底线 ${floorVal} · 宽限 ${meta.graceDays}日</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            ${meta.subs.map(s => {
+              const sv = subs[s.key] || 40;
+              return `
+                <div class="rounded bg-xuan/80 border border-bronze/35 p-2">
+                  <div class="text-[10px] text-inkText font-semibold truncate">${s.name}</div>
+                  <div class="mt-1 flex items-center gap-1.5">
+                    <div class="flex-1 h-1.5 rounded-full bg-woodBar/15 overflow-hidden">
+                      <div class="h-full rounded-full" style="width:${Math.min(100, sv)}%;background:${meta.color}"></div>
+                    </div>
+                    <span class="text-[11px] font-bold font-sans text-inkText">${sv.toFixed(0)}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        const sorted = [...ATTR_ORDER].sort((a, b) => p.currentScores[b] - p.currentScores[a]);
+        const activeQuests = state.quests.filter(q => q.status === 'active');
+        document.getElementById('growthInsightText').textContent =
+          `当前「${ATTRS[sorted[0]].name}」最为精深（${p.currentScores[sorted[0]].toFixed(1)}），「${ATTRS[sorted[sorted.length - 1]].name}」尚处蓄力阶段（${p.currentScores[sorted[sorted.length - 1]].toFixed(1)}）。你正并行 ${activeQuests.length} 项长期历练；${cls.desc}。`;
+
+        const listEl = document.getElementById('characterQuestsList');
+        document.getElementById('focusWarningBox').classList.toggle('hidden', activeQuests.length <= 4);
+        if (activeQuests.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-inkMuted py-4 text-center border border-dashed border-bronze/40 rounded-lg">暂无进行中的历练，前往「历练」揭榜启程。</div>`;
+        } else {
+          listEl.innerHTML = activeQuests.slice(0, 4).map(q => {
+            const doneCount = q.milestones.filter(m => m.done).length;
+            const pct = q.milestones.length ? Math.round((doneCount / q.milestones.length) * 100) : 0;
+            const am = ATTRS[q.primaryAttr];
+            return `
+              <div class="slip-card rounded-lg p-3 space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold text-inkText">${q.title}</div>
+                    <div class="text-[10px] text-inkMuted mt-0.5">${q.category} · <span class="font-semibold" style="color:${am.color}">${am.name}</span> · 第 ${q.elapsedDays} 日</div>
+                  </div>
+                  <span class="text-xs font-bold font-sans text-cinnabar">${pct}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-woodBar/15 overflow-hidden">
+                  <div class="h-full rounded-full" style="width:${pct}%;background:${am.color}"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      function renderRadarChart() {
+        const ctx = document.getElementById('radarChart').getContext('2d');
+        const labels = ATTR_ORDER.map(k => `${ATTRS[k].name} ${state.profile.currentScores[k].toFixed(0)}`);
+        const initData = ATTR_ORDER.map(k => state.profile.initialScores[k]);
+        const currData = ATTR_ORDER.map(k => state.profile.currentScores[k]);
+
+        if (radarChartInstance) {
+          radarChartInstance.data.labels = labels;
+          radarChartInstance.data.datasets[0].data = initData;
+          radarChartInstance.data.datasets[1].data = currData;
+          radarChartInstance.update();
+          return;
+        }
+        radarChartInstance = new Chart(ctx, {
+          type: 'radar',
+          data: {
+            labels,
+            datasets: [
+              { label: '初始根骨', data: initData, fill: true, backgroundColor: 'rgba(99,86,71,0.10)', borderColor: 'rgba(99,86,71,0.65)', borderDash: [5, 4], borderWidth: 1.5, pointRadius: 2.5, pointBackgroundColor: '#635647' },
+              { label: '当前造诣', data: currData, fill: true, backgroundColor: 'rgba(169,50,38,0.20)', borderColor: '#A93226', borderWidth: 2, pointRadius: 3.5, pointBackgroundColor: '#A93226', pointBorderColor: '#FAF6EC', pointBorderWidth: 1.5 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              r: {
+                min: 0, max: 100,
+                ticks: { stepSize: 20, display: false },
+                grid: { color: 'rgba(120,95,58,0.22)' },
+                angleLines: { color: 'rgba(120,95,58,0.22)' },
+                pointLabels: { color: '#262019', font: { size: 11, weight: '600', family: '"Noto Serif SC", serif' } }
+              }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+
+      function renderGuide() {
+        const mapGrid = document.getElementById('knowledgeMapGrid');
+        mapGrid.innerHTML = KNOWLEDGE_DOMAINS.map(d => {
+          const st = state.knowledgeStatus[d.id] ?? d.status;
+          const am = ATTRS[d.attr];
+          return `
+            <div class="slip-card rounded-lg p-3.5 flex flex-col justify-between gap-2.5">
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs font-bold text-inkText">${d.name}</h3>
+                    <p class="text-[10px] text-inkMuted">${d.subtitle} · <span class="font-semibold" style="color:${am.color}">${am.name}</span></p>
+                  </div>
+                  <button data-cycle-domain="${d.id}" class="text-[10px] px-2 py-0.5 rounded border font-semibold ${DOMAIN_STATUS_COLORS[st]}">${DOMAIN_STATUS_LABELS[st]}</button>
+                </div>
+                <div class="flex flex-wrap gap-1">
+                  ${d.concepts.map(c => `<span class="text-[10px] px-1.5 py-0.5 rounded bg-xuanDeep/80 text-inkText border border-bronze/25">${c}</span>`).join('')}
+                </div>
+              </div>
+              <button data-domain-to-quest="${d.id}" class="text-left text-[11px] text-cinnabar font-semibold hover:underline">+ 立为长期历练 →</button>
+            </div>
+          `;
+        }).join('');
+
+        mapGrid.querySelectorAll('[data-cycle-domain]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.cycleDomain;
+            state.knowledgeStatus[id] = ((state.knowledgeStatus[id] ?? 0) + 1) % 4;
+            saveState(); renderGuide();
+          });
+        });
+        mapGrid.querySelectorAll('[data-domain-to-quest]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const d = KNOWLEDGE_DOMAINS.find(x => x.id === btn.dataset.domainToQuest);
+            if (!d) return;
+            switchTab('quests');
+            const input = document.getElementById('customQuestInput');
+            input.value = `未来半年系统探索「${d.name}」，掌握 ${d.concepts.slice(0, 2).join('与')} 并沉淀个人笔记`;
+            evaluateCustomQuest();
+          });
+        });
+
+        const sortedWeak = [...ATTR_ORDER].sort((a, b) => state.profile.currentScores[a] - state.profile.currentScores[b]).slice(0, 2);
+        document.getElementById('sixDimGuideGrid').innerHTML = ATTR_ORDER.map(k => {
+          const m = ATTRS[k];
+          const isFocus = sortedWeak.includes(k);
+          return `
+            <div class="slip-card rounded-lg ${isFocus ? 'border-cinnabar/60' : ''} p-3.5 space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-sm rotate-45" style="background:${m.color}"></span>
+                  <h3 class="text-xs font-bold text-inkText">${m.name} · ${m.guideTitle}</h3>
+                </div>
+                ${isFocus ? '<span class="seal-stamp px-1.5 py-0.5 text-[10px] rounded-sm">宜修</span>' : ''}
+              </div>
+              <p class="text-[11px] text-inkText/90">${m.guideBasis}</p>
+              <p class="text-[10px] text-inkMuted">典据：${m.guideRef}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function evaluateCustomQuest() {
+        const raw = document.getElementById('customQuestInput').value.trim();
+        const days = parseInt(document.getElementById('customQuestDays').value, 10) || 180;
+        const preview = document.getElementById('aiEvalPreview');
+        if (!raw) { showToast('请先写下你想达成的长期志向'); return; }
+
+        let primaryAttr = 'INT', category = '能力修炼', subKeys = ['K', 'U'], skills = ['系统学习', '实践输出'], conditionalAttr = { attr: 'CHA', note: '若分享教程可获额外魅力成长' };
+        if (/睡|作息|饮食|早睡|健康|营养|减压/.test(raw)) { primaryAttr = 'VIT'; category = '习惯养成'; subKeys = ['W', 'N', 'H']; skills = ['作息节律', '健康管理']; conditionalAttr = null; }
+        else if (/跑|游泳|骑行|球|有氧|跳绳|耐力/.test(raw)) { primaryAttr = 'AGI'; category = '习惯养成'; subKeys = ['E', 'M']; skills = ['有氧耐力', '运动节奏']; conditionalAttr = null; }
+        else if (/力量|健身|俯卧撑|引体|深蹲|增肌|核心/.test(raw)) { primaryAttr = 'STR'; category = '能力修炼'; subKeys = ['F', 'S', 'R']; skills = ['力量训练', '动作规范']; conditionalAttr = null; }
+        else if (/电影|展|文学|历史|哲学|音乐|摄影|旅行|艺术|写作|诗/.test(raw)) { primaryAttr = 'SPI'; category = '人生探索'; subKeys = ['A', 'X', 'P']; skills = ['艺术鉴赏', '创意表达']; conditionalAttr = null; }
+        else if (/组织|团队|演讲|领导|沟通|活动|协作/.test(raw)) { primaryAttr = 'CHA'; category = '人生目标'; subKeys = ['G', 'T', 'I']; skills = ['结构化表达', '团队组织']; conditionalAttr = { attr: 'INT', note: '沉淀方法论可同步带动智力提升' }; }
+        else if (/python|编程|代码|科研|论文/i.test(raw)) { primaryAttr = 'INT'; category = '能力修炼'; subKeys = ['K', 'U']; skills = ['Python 基础', '数据处理', '科研自动化']; }
+
+        const isTooShort = days < 21;
+        const isRisky = /每天.*(4小时|5小时|绝食|不吃|通宵|熬夜)|极速暴瘦/.test(raw);
+        const curScore = state.profile.currentScores[primaryAttr];
+        const lowSubs = {}, highSubs = {};
+        subKeys.forEach(sk => { lowSubs[sk] = 2; highSubs[sk] = 4; });
+        const lowCalc = calcSettlementDelta(primaryAttr, curScore, 0.50, lowSubs);
+        const highCalc = calcSettlementDelta(primaryAttr, curScore, 0.50, highSubs);
+
+        pendingEvaluatedQuest = {
+          id: 'q_' + Date.now(), title: raw.length > 32 ? raw.slice(0, 32) + '…' : raw, category, status: 'active',
+          primaryAttr, subKeys, conditionalAttr, targetDays: isTooShort ? 90 : days, elapsedDays: 1,
+          growthValue: `围绕「${ATTRS[primaryAttr].name}」锤炼真实可迁移的长期造诣。`, skills,
+          milestones: [
+            { id: 'm_' + Date.now() + '_1', title: '明晰基线水平、核心资料与最小实践节奏', done: false },
+            { id: 'm_' + Date.now() + '_2', title: '完成初阶积累并记录阻力复盘', done: false },
+            { id: 'm_' + Date.now() + '_3', title: '在真实场景独立应用或产出作品', done: false },
+            { id: 'm_' + Date.now() + '_4', title: '完成最终复测归档并验证破境', done: false }
+          ],
+          verification: `以独立作品、客观复测或稳定习惯记录验证「${ATTRS[primaryAttr].name}」精进`,
+          habitStage: category === '习惯养成' ? 1 : null, retireNote: ''
+        };
+
+        const am = ATTRS[primaryAttr];
+        preview.classList.remove('hidden');
+        preview.innerHTML = `
+          <div class="flex items-start justify-between gap-2 border-b border-bronze/25 pb-2">
+            <div>
+              <span class="seal-stamp px-1.5 py-0.5 text-[11px] rounded-sm">${category}</span>
+              <span class="text-[10px] text-inkMuted ml-1.5">${pendingEvaluatedQuest.targetDays} 日</span>
+              <h3 class="text-xs font-bold text-inkText mt-1">${pendingEvaluatedQuest.title}</h3>
+            </div>
+            <span class="text-[11px] font-bold shrink-0" style="color:${am.color}">${am.name} ${primaryAttr}</span>
+          </div>
+          ${isTooShort ? `<div class="rounded bg-amber-800/10 border border-amber-700/40 p-2.5 text-[11px] text-amber-900">⚠️ 周期不足 21 日不触发独立结算，已建议转为 90 日长期历练。</div>` : ''}
+          ${isRisky ? `<div class="rounded bg-cinnabar/10 border border-cinnabar/45 p-2.5 text-[11px] text-cinnabar">🛡️ 检测到可能透支健康，系统不会给予额外奖励，请量力而行。</div>` : ''}
+          <div class="rounded bg-xuan/80 p-2.5 border border-bronze/30 text-[11px] space-y-1">
+            <div class="text-cinnabar font-bold font-sans">预期参考（L2 c=0.50, η=${lowCalc.eta}）：${am.name} +${lowCalc.delta} ～ +${highCalc.delta}</div>
+            <div class="text-inkMuted">${pendingEvaluatedQuest.growthValue}${conditionalAttr ? ' ' + conditionalAttr.note : ''}</div>
+          </div>
+          <ol class="space-y-1 text-[11px] text-inkText">
+            ${pendingEvaluatedQuest.milestones.map((m, i) => `<li class="rounded bg-xuan/75 px-2.5 py-1.5 border border-bronze/25">${i + 1}. ${m.title}</li>`).join('')}
+          </ol>
+          <div class="flex justify-end gap-2 pt-1">
+            <button id="btnDiscardEval" class="px-3 py-1.5 rounded bg-xuanDeep text-xs text-inkText border border-bronze/40">舍弃</button>
+            <button id="btnAcceptEval" class="px-4 py-1.5 rounded bg-cinnabar text-xuanLight font-bold text-xs border border-goldAccent/50">立卷启程</button>
+          </div>
+        `;
+        document.getElementById('btnDiscardEval').addEventListener('click', () => { pendingEvaluatedQuest = null; preview.classList.add('hidden'); });
+        document.getElementById('btnAcceptEval').addEventListener('click', () => {
+          if (!pendingEvaluatedQuest) return;
+          state.quests.unshift(pendingEvaluatedQuest);
+          pendingEvaluatedQuest.skills.forEach(skName => {
+            if (!state.skills.some(s => s.name === skName)) state.skills.push({ id: 'sk_' + Date.now() + Math.random(), name: skName, attr: pendingEvaluatedQuest.primaryAttr, level: 1, isCustom: true, evidenceCount: 0 });
+          });
+          pendingEvaluatedQuest = null;
+          document.getElementById('customQuestInput').value = '';
+          preview.classList.add('hidden');
+          currentQuestFilter = 'active';
+          showToast('新历练已立卷启程！');
+          renderAll();
+        });
+      }
+
+      function renderQuests() {
+        document.querySelectorAll('.qfilter-btn').forEach(btn => {
+          const active = btn.dataset.qfilter === currentQuestFilter;
+          btn.className = active
+            ? 'qfilter-btn px-2.5 py-1 rounded text-[11px] font-bold bg-cinnabar text-xuanLight border border-goldAccent/50'
+            : 'qfilter-btn px-2.5 py-1 rounded text-[11px] font-semibold bg-xuanDeep/75 text-inkMuted border border-bronze/40';
+        });
+
+        const container = document.getElementById('questsContainer');
+        const filtered = state.quests.filter(q => q.status === currentQuestFilter);
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="text-xs text-inkMuted py-6 text-center border border-dashed border-bronze/40 rounded-lg">此栏尚无历练卷轴。</div>`;
+        } else {
+          container.innerHTML = filtered.map(q => {
+            const am = ATTRS[q.primaryAttr];
+            const doneCount = q.milestones.filter(m => m.done).length;
+            const pct = q.milestones.length ? Math.round((doneCount / q.milestones.length) * 100) : 0;
+            return `
+              <div class="slip-card rounded-lg p-3.5 space-y-2.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <span class="seal-stamp px-1.5 py-0.5 text-[10px] rounded-sm">${q.category}</span>
+                      <span class="text-[11px] font-bold" style="color:${am.color}">${am.name} ${q.primaryAttr}</span>
+                      <span class="text-[10px] text-inkMuted font-sans">${q.elapsedDays}/${q.targetDays}日</span>
+                    </div>
+                    <h3 class="text-xs font-bold text-inkText mt-1">${q.title}</h3>
+                  </div>
+                  <span class="text-xs font-bold font-sans text-cinnabar">${pct}%</span>
+                </div>
+                ${q.habitStage ? `
+                  <div class="rounded bg-xuan/80 border border-bronze/35 p-2.5 space-y-1.5">
+                    <div class="flex items-center justify-between text-[11px]">
+                      <span class="text-inkText font-bold">第 ${q.habitStage} 重 · ${HABIT_STAGES[q.habitStage - 1].name}</span>
+                      ${q.status === 'active' && q.habitStage < 5 ? `<button data-advance-habit="${q.id}" class="text-jade font-bold">精进 →</button>` : ''}
+                    </div>
+                    <div class="grid grid-cols-5 gap-1">
+                      ${HABIT_STAGES.map(st => `<div class="h-1.5 rounded-full ${st.stage <= q.habitStage ? 'bg-jade' : 'bg-woodBar/15'}"></div>`).join('')}
+                    </div>
+                  </div>
+                ` : ''}
+                <div class="space-y-1.5">
+                  ${q.milestones.map(m => `
+                    <label class="flex items-start gap-2 text-xs ${m.done ? 'text-inkMuted line-through' : 'text-inkText'} cursor-pointer">
+                      <input type="checkbox" data-toggle-ms="${q.id}::${m.id}" ${m.done ? 'checked' : ''} ${q.status !== 'active' ? 'disabled' : ''} class="mt-0.5 rounded accent-cinnabar" />
+                      <span>${m.title}</span>
+                    </label>
+                  `).join('')}
+                </div>
+                ${q.retireNote ? `<div class="text-[11px] text-inkMuted bg-xuanDeep/60 rounded p-2">归隐心语：${q.retireNote}</div>` : ''}
+                ${q.status === 'active' ? `
+                  <div class="flex justify-end gap-2 pt-2 border-t border-bronze/25">
+                    <button data-retire-quest="${q.id}" class="px-3 py-1.5 rounded bg-xuanDeep text-[11px] text-inkText border border-bronze/40">和平归隐</button>
+                    <button data-verify-quest="${q.id}" class="px-3.5 py-1.5 rounded bg-cinnabar text-[11px] text-xuanLight font-bold border border-goldAccent/50">悟道验证结算</button>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('');
+
+          container.querySelectorAll('[data-toggle-ms]').forEach(chk => {
+            chk.addEventListener('change', () => {
+              const [qid, mid] = chk.dataset.toggleMs.split('::');
+              const q = state.quests.find(x => x.id === qid);
+              const m = q?.milestones.find(x => x.id === mid);
+              if (m) {
+                m.done = chk.checked;
+                if (m.done) state.archive.unshift({ id: 'ar_' + Date.now(), type: 'milestone', date: todayStr(), title: `达成里程碑：${m.title}`, summary: `归属历练「${q.title}」`, attrs: [q.primaryAttr] });
+                saveState(); renderQuests();
+              }
+            });
+          });
+          container.querySelectorAll('[data-advance-habit]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const q = state.quests.find(x => x.id === btn.dataset.advanceHabit);
+              if (q && q.habitStage < 5) {
+                q.habitStage += 1;
+                showToast(q.habitStage === 5 ? '恭喜！习惯臻至第五重「融生」正式毕业！' : `习惯精进至第 ${q.habitStage} 重`);
+                if (q.habitStage === 5) state.archive.unshift({ id: 'ar_' + Date.now(), type: 'habit', date: todayStr(), title: `习惯圆满毕业：${q.title}`, summary: '习惯已融入生活，系统隐去日常提醒。', attrs: [q.primaryAttr] });
+                checkAchievements(); saveState(); renderQuests();
+              }
+            });
+          });
+          container.querySelectorAll('[data-verify-quest]').forEach(btn => btn.addEventListener('click', () => openVerifyModal(btn.dataset.verifyQuest)));
+          container.querySelectorAll('[data-retire-quest]').forEach(btn => btn.addEventListener('click', () => {
+            retiringQuestId = btn.dataset.retireQuest;
+            document.getElementById('inputRetireNote').value = '';
+            document.getElementById('modalRetire').classList.remove('hidden');
+          }));
+        }
+
+        const seedGrid = document.getElementById('seedQuestsGrid');
+        seedGrid.innerHTML = SEED_QUESTS.map(sq => {
+          const am = ATTRS[sq.primaryAttr];
+          const exists = state.quests.some(q => q.title === sq.title && q.status === 'active');
+          return `
+            <div class="slip-card rounded-lg p-3 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold" style="color:${am.color}">${am.name} · ${sq.category} · ${sq.targetDays}日</div>
+                <h4 class="text-xs font-bold text-inkText mt-0.5">${sq.title}</h4>
+              </div>
+              <button data-add-seed="${sq.id}" ${exists ? 'disabled' : ''} class="shrink-0 px-3 py-1.5 rounded text-[11px] font-bold border ${exists ? 'bg-xuanDeep/60 text-inkMuted border-bronze/25' : 'bg-woodBar text-xuan border-bronze/70'}">
+                ${exists ? '修行中' : '揭榜'}
+              </button>
+            </div>
+          `;
+        }).join('');
+        seedGrid.querySelectorAll('[data-add-seed]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sq = SEED_QUESTS.find(x => x.id === btn.dataset.addSeed);
+            if (!sq) return;
+            state.quests.unshift({
+              id: 'q_' + Date.now(), title: sq.title, category: sq.category, status: 'active',
+              primaryAttr: sq.primaryAttr, subKeys: sq.subKeys, conditionalAttr: null,
+              targetDays: sq.targetDays, elapsedDays: 1, growthValue: sq.growthValue, skills: sq.skills,
+              milestones: sq.milestones.map((t, i) => ({ id: 'm_' + Date.now() + '_' + i, title: t, done: false })),
+              verification: sq.verification, habitStage: sq.category === '习惯养成' ? 1 : null, retireNote: ''
+            });
+            currentQuestFilter = 'active';
+            showToast(`已揭榜启程「${sq.title}」`);
+            renderAll();
+          });
+        });
+      }
+
+      function openVerifyModal(questId) {
+        const q = state.quests.find(x => x.id === questId);
+        if (!q) return;
+        verifyingQuestId = questId;
+        const am = ATTRS[q.primaryAttr];
+        const curScore = state.profile.currentScores[q.primaryAttr];
+        document.getElementById('verifyQuestTitle').textContent = `${q.title}（${am.name} ${curScore.toFixed(1)}）`;
+        const body = document.getElementById('verifyBody');
+        body.innerHTML = `
+          <div class="space-y-1.5">
+            <label class="text-xs font-bold text-inkText block">一、验证等级（确认系数 c）</label>
+            <select id="verifyLevelSelect" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText">
+              <option value="0.30">L1 轻量自评（c = 0.30）</option>
+              <option value="0.50" selected>L2 普通确认（c = 0.50，默认）</option>
+              <option value="0.85">L3 强客观验证（c = 0.85）</option>
+              <option value="1.00">L4 长期稳态认证（c = 1.00）</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-inkText">二、子维成长增量（Δd ∈ 0～8）</div>
+            ${am.subs.map(s => {
+              const defVal = q.subKeys.includes(s.key) ? 3 : 0;
+              return `
+                <div class="slip-card rounded-lg p-2.5">
+                  <div class="flex justify-between text-xs mb-1">
+                    <span class="text-inkText font-semibold">${s.name}（${Math.round(s.weight * 100)}%）</span>
+                    <span id="vsub_val_${s.key}" class="text-cinnabar font-bold font-sans">+${defVal}</span>
+                  </div>
+                  <input type="range" min="0" max="8" step="1" value="${defVal}" data-vsub="${s.key}" class="w-full accent-cinnabar" />
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div id="verifyLiveFormula" class="rounded-lg bg-cinnabar/10 border border-cinnabar/40 p-3 text-xs space-y-1"></div>
+          <textarea id="verifySummaryInput" rows="2" placeholder="载入生平志的圆满批注（可选）" class="w-full px-3 py-2 rounded-lg bg-xuanLight border border-bronze/60 text-xs text-inkText"></textarea>
+        `;
+        const updateFormulaPreview = () => {
+          const c = parseFloat(document.getElementById('verifyLevelSelect').value);
+          const subDeltas = {};
+          am.subs.forEach(s => {
+            const v = parseInt(body.querySelector(`[data-vsub="${s.key}"]`).value, 10);
+            subDeltas[s.key] = v;
+            document.getElementById(`vsub_val_${s.key}`).textContent = `+${v}`;
+          });
+          const res = calcSettlementDelta(q.primaryAttr, curScore, c, subDeltas);
+          const nextScore = Math.min(100, +(curScore + res.delta).toFixed(1));
+          document.getElementById('verifyLiveFormula').innerHTML = `
+            <div class="text-cinnabar font-bold font-sans">Δ${q.primaryAttr} = ${c.toFixed(2)} × η(${res.eta}) × ${res.weighted} = +${res.delta}</div>
+            <div class="text-inkText">${am.name}将由 <strong>${curScore.toFixed(1)}</strong> 精进至 <strong class="text-jade">${nextScore.toFixed(1)}</strong></div>
+          `;
+        };
+        body.querySelectorAll('[data-vsub]').forEach(el => el.addEventListener('input', updateFormulaPreview));
+        document.getElementById('verifyLevelSelect').addEventListener('change', updateFormulaPreview);
+        updateFormulaPreview();
+        document.getElementById('modalVerify').classList.remove('hidden');
+      }
+
+      function renderMastery() {
+        const filterRow = document.getElementById('skillFilterRow');
+        filterRow.innerHTML = ['ALL', ...ATTR_ORDER].map(k => {
+          const active = currentSkillFilter === k;
+          return `<button data-skfilter="${k}" class="px-2.5 py-1 rounded text-[11px] border ${active ? 'bg-cinnabar text-xuanLight border-goldAccent/50 font-bold' : 'bg-xuanDeep/75 text-inkMuted border-bronze/40'}">${k === 'ALL' ? '全部' : ATTRS[k].name}</button>`;
+        }).join('');
+        filterRow.querySelectorAll('[data-skfilter]').forEach(btn => btn.addEventListener('click', () => { currentSkillFilter = btn.dataset.skfilter; renderMastery(); }));
+
+        const grid = document.getElementById('skillsGrid');
+        const items = currentSkillFilter === 'ALL' ? state.skills : state.skills.filter(s => s.attr === currentSkillFilter);
+        grid.innerHTML = items.map(s => {
+          const am = ATTRS[s.attr];
+          return `
+            <div class="slip-card book-card rounded-xl p-3.5 flex flex-col justify-between gap-2.5">
+              <div class="book-spine" style="background:${am.color}"></div>
+              <div class="space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="text-xs font-bold text-inkText">${s.name}</h3>
+                    <span class="text-[10px] font-semibold" style="color:${am.color}">${am.name}一脉</span>
+                  </div>
+                  <span class="seal-stamp px-1.5 py-0.5 text-[11px] rounded-sm font-sans">Lv.${s.level}</span>
+                </div>
+                <div class="grid grid-cols-5 gap-1">
+                  ${[1, 2, 3, 4, 5].map(lv => `<div class="h-1.5 rounded-full ${lv <= s.level ? '' : 'bg-woodBar/15'}" style="${lv <= s.level ? `background:${am.color}` : ''}"></div>`).join('')}
+                </div>
+                <p class="text-[10px] text-inkMuted">${SKILL_LEVEL_NAMES[s.level]} · 实修 ${s.evidenceCount} 笔</p>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-bronze/25 text-[11px]">
+                <button data-sk-ev="${s.id}" class="text-inkText font-semibold">+ 记实修</button>
+                ${s.level < 5 ? `<button data-sk-up="${s.id}" class="text-cinnabar font-bold">破境 →</button>` : '<span class="text-jade font-bold">大成</span>'}
+              </div>
+            </div>
+          `;
+        }).join('');
+        grid.querySelectorAll('[data-sk-ev]').forEach(btn => btn.addEventListener('click', () => {
+          const sk = state.skills.find(x => x.id === btn.dataset.skEv);
+          if (sk) { sk.evidenceCount += 1; saveState(); renderMastery(); showToast(`已为「${sk.name}」添录 1 笔实修`); }
+        }));
+        grid.querySelectorAll('[data-sk-up]').forEach(btn => btn.addEventListener('click', () => {
+          const sk = state.skills.find(x => x.id === btn.dataset.skUp);
+          if (sk && sk.level < 5) {
+            sk.level += 1;
+            state.archive.unshift({ id: 'ar_' + Date.now(), type: 'skill', date: todayStr(), title: `功法破境：${sk.name} → ${SKILL_LEVEL_NAMES[sk.level]}`, summary: `持续实修积累，技艺踏入新境。`, attrs: [sk.attr] });
+            checkAchievements(); saveState(); renderMastery();
+            showToast(`「${sk.name}」破境至 ${SKILL_LEVEL_NAMES[sk.level]}！`);
+          }
+        }));
+      }
+
+      function renderArchive() {
+        document.getElementById('achievementsGrid').innerHTML = state.achievements.map(a => `
+          <div class="rounded-lg p-2.5 border ${a.unlocked ? 'bg-xuanLight border-cinnabar/50' : 'bg-xuanDeep/45 border-bronze/30 opacity-65'}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-xs font-bold ${a.unlocked ? 'text-inkText' : 'text-inkMuted'}">${a.title}</span>
+              <span class="${a.unlocked ? 'seal-stamp px-1 py-0.5 text-[10px] rounded-sm' : 'text-[10px] text-stone-500'}">${a.unlocked ? '已印' : '未启'}</span>
+            </div>
+            <p class="text-[10px] text-inkMuted mt-1 leading-snug">${a.desc}</p>
+          </div>
+        `).join('');
+
+        document.getElementById('archiveCountBadge').textContent = `共 ${state.archive.length} 卷`;
+        document.getElementById('archiveTimeline').innerHTML = state.archive.map(item => `
+          <div class="relative slip-card rounded-lg p-3">
+            <span class="w-2 h-2 rounded-full bg-cinnabar border border-xuan absolute -left-[19px] top-3.5"></span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="text-[10px] text-inkMuted font-sans font-semibold">${item.date}</span>
+              ${(item.attrs || []).map(k => ATTRS[k] ? `<span class="text-[10px] px-1 py-0.5 rounded bg-xuanDeep/80 font-bold" style="color:${ATTRS[k].color}">${ATTRS[k].name}</span>` : '').join('')}
+            </div>
+            <h4 class="text-xs font-bold text-inkText mt-0.5">${item.title}</h4>
+            <p class="text-[11px] text-inkMuted mt-0.5 leading-relaxed">${item.summary}</p>
+          </div>
+        `).join('');
+      }
+
+      function openAssessmentModal() {
+        assessStep = 0;
+        QUESTION_BANK.forEach(q => {
+          if (!assessAnswers[q.id]) {
+            const cur = state.profile.subScores[q.attr]?.[q.sub] || 40;
+            let best = 40, minDiff = 999;
+            [25, 40, 55, 65].forEach(v => { if (Math.abs(v - cur) < minDiff) { minDiff = Math.abs(v - cur); best = v; } });
+            assessAnswers[q.id] = best;
+          }
+        });
+        ATTR_ORDER.forEach(k => { if (assessEvidenceBonus[k] === undefined) assessEvidenceBonus[k] = false; });
+        renderAssessmentStep();
+        document.getElementById('modalAssessment').classList.remove('hidden');
+      }
+
+      function renderAssessmentStep() {
+        const body = document.getElementById('assessBody');
+        document.getElementById('assessStepBadge').textContent = `${assessStep + 1} / 7`;
+        document.getElementById('assessProgressBar').style.width = `${Math.round(((assessStep + 1) / 7) * 100)}%`;
+        document.getElementById('btnAssessPrev').disabled = assessStep === 0;
+        const btnNext = document.getElementById('btnAssessNext');
+
+        if (assessStep < 6) {
+          const attrKey = ATTR_ORDER[assessStep];
+          const meta = ATTRS[attrKey];
+          const qs = QUESTION_BANK.filter(q => q.attr === attrKey);
+          btnNext.textContent = assessStep === 5 ? '客观校准 →' : '下一维度 →';
+          body.innerHTML = `
+            <div class="flex items-center justify-between border-b border-bronze/25 pb-2">
+              <h3 class="text-sm font-bold text-inkText">${meta.name}（${meta.key}）· ${meta.guideTitle}</h3>
+              <span class="text-[11px] text-inkMuted">3 题</span>
+            </div>
+            <div class="space-y-3">
+              ${qs.map(q => {
+                const subMeta = meta.subs.find(s => s.key === q.sub);
+                const selected = assessAnswers[q.id];
+                return `
+                  <div class="slip-card rounded-lg p-3 space-y-2">
+                    <div>
+                      <div class="text-[10px] text-inkMuted font-semibold">${q.id} · ${subMeta.name}（${Math.round(subMeta.weight * 100)}%）</div>
+                      <p class="text-xs font-bold text-inkText mt-0.5">${q.prompt}</p>
+                      <p class="text-[10px] text-inkMuted">${q.basis}</p>
+                    </div>
+                    <div class="space-y-1.5">
+                      ${q.options.map(opt => `
+                        <button type="button" data-ans="${q.id}::${opt.score}" class="w-full text-left px-3 py-2 rounded-lg border text-xs flex items-start gap-2 ${selected === opt.score ? 'bg-cinnabar/12 border-cinnabar text-inkText font-semibold' : 'bg-xuanLight border-bronze/35 text-inkText/85'}">
+                          <span class="font-bold shrink-0 ${selected === opt.score ? 'text-cinnabar' : 'text-inkMuted'}">${opt.label}、</span>
+                          <span class="flex-1">${opt.text}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `;
+          body.querySelectorAll('[data-ans]').forEach(btn => btn.addEventListener('click', () => {
+            const [qid, sc] = btn.dataset.ans.split('::');
+            assessAnswers[qid] = parseInt(sc, 10);
+            renderAssessmentStep();
+          }));
+        } else {
+          btnNext.textContent = '落印生成名帖';
+          const prev = computeAssessmentPreview();
+          body.innerHTML = `
+            <div class="space-y-1.5">
+              <h3 class="text-sm font-bold text-inkText">客观佐证校准（可选，上限 75）</h3>
+              <p class="text-[11px] text-inkMuted">如在某维度拥有长期可核验实绩，可勾选 +8 校准：</p>
+            </div>
+            <div class="space-y-2">
+              ${ATTR_ORDER.map(k => {
+                const m = ATTRS[k];
+                const checked = assessEvidenceBonus[k];
+                return `
+                  <label class="slip-card rounded-lg ${checked ? 'border-cinnabar' : ''} p-3 flex items-center justify-between gap-2 cursor-pointer">
+                    <div class="flex items-center gap-2">
+                      <input type="checkbox" data-bonus-attr="${k}" ${checked ? 'checked' : ''} class="rounded accent-cinnabar" />
+                      <span class="text-xs font-bold text-inkText">${m.name} ${k}（长期客观佐证 +8）</span>
+                    </div>
+                    <span class="text-sm font-bold font-sans" style="color:${m.color}">${prev.scores[k].toFixed(1)}</span>
+                  </label>
+                `;
+              }).join('')}
+            </div>
+            <div class="rounded-lg bg-cinnabar/10 border border-cinnabar/35 p-3 text-xs text-inkText">
+              初始气血 HP：<strong>${prev.hp0}</strong> · 自然道号：<strong>${computeEmergentClass(prev.scores).name}</strong>
+            </div>
+          `;
+          body.querySelectorAll('[data-bonus-attr]').forEach(chk => chk.addEventListener('change', () => {
+            assessEvidenceBonus[chk.dataset.bonusAttr] = chk.checked;
+            renderAssessmentStep();
+          }));
+        }
+        body.scrollTop = 0;
+      }
+
+      function computeAssessmentPreview() {
+        const newSubs = {}, newScores = {};
+        ATTR_ORDER.forEach(k => {
+          newSubs[k] = {};
+          const bonus = assessEvidenceBonus[k] ? 8 : 0;
+          ATTRS[k].subs.forEach(s => {
+            const q = QUESTION_BANK.find(x => x.attr === k && x.sub === s.key);
+            newSubs[k][s.key] = Math.min(75, (assessAnswers[q.id] || 40) + bonus);
+          });
+          newScores[k] = Math.min(75, calcAttrFromSubs(k, newSubs[k]));
+        });
+        const hp0 = Math.round(55 + ((newScores.VIT - 25) / 50) * 37);
+        return { subs: newSubs, scores: newScores, hp0: Math.max(45, Math.min(95, hp0)) };
+      }
+
+      function applyAssessmentResults() {
+        const res = computeAssessmentPreview();
+        state.hasCompletedAssessment = true;
+        state.profile.subScores = res.subs;
+        state.profile.initialScores = { ...res.scores };
+        state.profile.currentScores = { ...res.scores };
+        state.profile.peakScores = { ...res.scores };
+        state.profile.hpState = res.hp0;
+        state.profile.hpComponents = {
+          sleep: Math.min(95, Math.round(res.subs.VIT.W + 20)),
+          diet: Math.min(95, Math.round(res.subs.VIT.N + 20)),
+          recovery: Math.min(95, Math.round(res.subs.VIT.H + 20))
+        };
+        state.archive.unshift({
+          id: 'ar_' + Date.now(), type: 'awakening', date: todayStr(),
+          title: '完成十八题问心定基评测',
+          summary: `确立六维根骨起点：VIT ${res.scores.VIT} · INT ${res.scores.INT} · AGI ${res.scores.AGI} · STR ${res.scores.STR} · SPI ${res.scores.SPI} · CHA ${res.scores.CHA}`,
+          attrs: [...ATTR_ORDER]
+        });
+        document.getElementById('modalAssessment').classList.add('hidden');
+        showToast('根骨定基已成，欢迎正式步入《觉醒录》！');
+        renderAll();
+      }
+
+      function parseNaturalLog(text) {
+        const found = [];
+        if (/论文|文献|书|学习|编程|python|算法|代码|复习|课程/i.test(text)) found.push({ attr: 'INT', label: '认知研习' });
+        if (/跑|游泳|骑行|跳绳|球|有氧|徒步/.test(text)) found.push({ attr: 'AGI', label: '有氧历练' });
+        if (/健身|俯卧撑|引体|深蹲|力量|核心|抗阻/.test(text)) found.push({ attr: 'STR', label: '力量锤炼' });
+        if (/电影|展|博物馆|音乐|演出|文学|写|诗|摄影|旅行/.test(text)) found.push({ attr: 'SPI', label: '精神游历' });
+        if (/组织|分享|演讲|会议|协作|沟通|活动|带队/.test(text)) found.push({ attr: 'CHA', label: '合纵协作' });
+        if (/早睡|睡眠|饮食|健康|拉伸|休息|午休/.test(text)) found.push({ attr: 'VIT', label: '调息养生' });
+        return found;
+      }
+
+      function updateHPPreview() {
+        const s = parseInt(document.getElementById('sliderSleep').value, 10);
+        const d = parseInt(document.getElementById('sliderDiet').value, 10);
+        const r = parseInt(document.getElementById('sliderRecovery').value, 10);
+        document.getElementById('valSleep').textContent = s;
+        document.getElementById('valDiet').textContent = d;
+        document.getElementById('valRecovery').textContent = r;
+        const sToday = +(0.40 * s + 0.30 * d + 0.30 * r).toFixed(1);
+        const hpNext = +(0.25 * sToday + 0.75 * state.profile.hpState).toFixed(1);
+        document.getElementById('hpPreviewFormula').textContent = `今日节律 S=${sToday} → 平滑后气血 ${state.profile.hpState.toFixed(1)} → ${hpNext}`;
+      }
+
+      // === EVENT LISTENERS ===
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      document.getElementById('btnToggleWideMode').addEventListener('click', () => {
+        isWideMode = !isWideMode;
+        const shell = document.getElementById('appShell');
+        const nav = document.getElementById('bottomNav');
+        shell.classList.toggle('wide-mode', isWideMode);
+        nav.style.maxWidth = isWideMode ? '980px' : '440px';
+        document.getElementById('wideModeLabel').textContent = isWideMode ? '手机' : '宽屏';
+      });
+
+      // One-tap mobile check-in submit
+      document.getElementById('btnQuickCheckinSubmit').addEventListener('click', () => {
+        if (selectedQuickIds.size === 0) {
+          showToast('请先点选上方 1 项或多项今日已完成的行动');
+          return;
+        }
+        const t = todayStr();
+        if (!state.todayCheckedIds[t]) state.todayCheckedIds[t] = [];
+        const pickedActions = QUICK_ACTIONS.filter(qa => selectedQuickIds.has(qa.id));
+        const attrsSet = new Set();
+        let hpChanged = false;
+        const comp = { ...state.profile.hpComponents };
+
+        pickedActions.forEach(qa => {
+          if (!state.todayCheckedIds[t].includes(qa.id)) state.todayCheckedIds[t].push(qa.id);
+          attrsSet.add(qa.attr);
+          if (qa.hpBoost) {
+            hpChanged = true;
+            if (qa.hpBoost.sleep) comp.sleep = Math.min(100, Math.round((comp.sleep + qa.hpBoost.sleep) / 2));
+            if (qa.hpBoost.diet) comp.diet = Math.min(100, Math.round((comp.diet + qa.hpBoost.diet) / 2));
+            if (qa.hpBoost.recovery) comp.recovery = Math.min(100, Math.round((comp.recovery + qa.hpBoost.recovery) / 2));
+          }
+          const matchingSkill = state.skills.find(sk => sk.attr === qa.attr);
+          if (matchingSkill) matchingSkill.evidenceCount += 1;
+        });
+
+        if (hpChanged) {
+          const sToday = 0.40 * comp.sleep + 0.30 * comp.diet + 0.30 * comp.recovery;
+          state.profile.hpState = Math.max(0, Math.min(100, +(0.25 * sToday + 0.75 * state.profile.hpState).toFixed(1)));
+          state.profile.hpComponents = comp;
+        }
+
+        state.archive.unshift({
+          id: 'ar_' + Date.now(), type: 'checkin', date: t,
+          title: `今日实修落印：${pickedActions.map(a => a.label).join('、')}`,
+          summary: pickedActions.map(a => a.text).join('；') + '。',
+          attrs: [...attrsSet]
+        });
+
+        selectedQuickIds.clear();
+        showToast(`今日 ${pickedActions.length} 项实修已落印存录！`);
+        renderAll();
+      });
+
+      document.getElementById('btnOpenAssessmentTop').addEventListener('click', openAssessmentModal);
+      document.getElementById('btnStartAssessmentBanner').addEventListener('click', openAssessmentModal);
+      document.getElementById('btnCloseAssessment').addEventListener('click', () => document.getElementById('modalAssessment').classList.add('hidden'));
+      document.getElementById('btnAssessPrev').addEventListener('click', () => { if (assessStep > 0) { assessStep--; renderAssessmentStep(); } });
+      document.getElementById('btnAssessNext').addEventListener('click', () => { if (assessStep < 6) { assessStep++; renderAssessmentStep(); } else applyAssessmentResults(); });
+
+      document.getElementById('btnToggleClassVisibility').addEventListener('click', () => { state.profile.hideClassBadge = !state.profile.hideClassBadge; saveState(); renderCharacter(); });
+      document.getElementById('btnGoToQuests').addEventListener('click', () => switchTab('quests'));
+      document.getElementById('btnEvaluateQuest').addEventListener('click', evaluateCustomQuest);
+      document.querySelectorAll('.qfilter-btn').forEach(btn => btn.addEventListener('click', () => { currentQuestFilter = btn.dataset.qfilter; renderQuests(); }));
+
+      const openLog = () => {
+        document.getElementById('logNaturalInput').value = '';
+        document.getElementById('logParsedTags').innerHTML = '';
+        document.getElementById('sliderSleep').value = state.profile.hpComponents.sleep;
+        document.getElementById('sliderDiet').value = state.profile.hpComponents.diet;
+        document.getElementById('sliderRecovery').value = state.profile.hpComponents.recovery;
+        updateHPPreview();
+        document.getElementById('modalLog').classList.remove('hidden');
+      };
+      document.getElementById('btnOpenLogTop').addEventListener('click', openLog);
+      document.getElementById('btnOpenDetailedLog').addEventListener('click', openLog);
+      document.getElementById('btnQuickUpdateHP').addEventListener('click', openLog);
+      document.getElementById('btnCloseLog').addEventListener('click', () => document.getElementById('modalLog').classList.add('hidden'));
+      document.getElementById('btnCancelLog').addEventListener('click', () => document.getElementById('modalLog').classList.add('hidden'));
+      ['sliderSleep', 'sliderDiet', 'sliderRecovery'].forEach(id => document.getElementById(id).addEventListener('input', updateHPPreview));
+      document.getElementById('logNaturalInput').addEventListener('input', (e) => {
+        document.getElementById('logParsedTags').innerHTML = parseNaturalLog(e.target.value).map(t =>
+          `<span class="text-[10px] px-2 py-0.5 rounded bg-xuanDeep border border-bronze/40 font-semibold" style="color:${ATTRS[t.attr].color}">已识：${t.label}</span>`
+        ).join('');
+      });
+
+      document.getElementById('btnSaveLog').addEventListener('click', () => {
+        const text = document.getElementById('logNaturalInput').value.trim();
+        const doHP = document.getElementById('chkUpdateHP').checked;
+        if (!text && !doHP) { showToast('请写下实修随笔或勾选更新气血'); return; }
+        if (doHP) {
+          const s = parseInt(document.getElementById('sliderSleep').value, 10);
+          const d = parseInt(document.getElementById('sliderDiet').value, 10);
+          const r = parseInt(document.getElementById('sliderRecovery').value, 10);
+          const sToday = 0.40 * s + 0.30 * d + 0.30 * r;
+          state.profile.hpState = Math.max(0, Math.min(100, +(0.25 * sToday + 0.75 * state.profile.hpState).toFixed(1)));
+          state.profile.hpComponents = { sleep: s, diet: d, recovery: r };
+        }
+        if (text) {
+          const attrSet = [...new Set(parseNaturalLog(text).map(p => p.attr))];
+          state.archive.unshift({ id: 'ar_' + Date.now(), type: 'log', date: todayStr(), title: '实修随笔打卡', summary: text, attrs: attrSet.length ? attrSet : ['VIT'] });
+        }
+        document.getElementById('modalLog').classList.add('hidden');
+        showToast('实修随笔与气血已落印存录！');
+        renderAll();
+      });
+
+      document.getElementById('btnCloseVerify').addEventListener('click', () => document.getElementById('modalVerify').classList.add('hidden'));
+      document.getElementById('btnCancelVerify').addEventListener('click', () => document.getElementById('modalVerify').classList.add('hidden'));
+      document.getElementById('btnConfirmVerify').addEventListener('click', () => {
+        const q = state.quests.find(x => x.id === verifyingQuestId);
+        if (!q) return;
+        const am = ATTRS[q.primaryAttr];
+        const c = parseFloat(document.getElementById('verifyLevelSelect').value);
+        const subDeltas = {};
+        am.subs.forEach(s => { subDeltas[s.key] = parseInt(document.querySelector(`[data-vsub="${s.key}"]`).value, 10); });
+        const curScore = state.profile.currentScores[q.primaryAttr];
+        const res = calcSettlementDelta(q.primaryAttr, curScore, c, subDeltas);
+        am.subs.forEach(s => { state.profile.subScores[q.primaryAttr][s.key] = Math.min(100, +(state.profile.subScores[q.primaryAttr][s.key] + c * res.eta * subDeltas[s.key]).toFixed(1)); });
+        const nextVal = Math.min(100, +(curScore + res.delta).toFixed(1));
+        state.profile.currentScores[q.primaryAttr] = nextVal;
+        if (nextVal > (state.profile.peakScores[q.primaryAttr] || 0)) state.profile.peakScores[q.primaryAttr] = nextVal;
+        q.status = 'completed';
+        q.milestones.forEach(m => { m.done = true; });
+        const note = document.getElementById('verifySummaryInput').value.trim();
+        state.archive.unshift({ id: 'ar_' + Date.now(), type: 'settlement', date: todayStr(), title: `悟道圆满：${q.title}（${am.name} +${res.delta}）`, summary: note || `经确认系数 c=${c.toFixed(2)} 验证，${am.name}精进至 ${nextVal.toFixed(1)}。`, attrs: [q.primaryAttr] });
+        document.getElementById('modalVerify').classList.add('hidden');
+        showToast(`验证圆满！${am.name} +${res.delta}，已载入生平志。`);
+        renderAll();
+      });
+
+      document.getElementById('btnCloseRetire').addEventListener('click', () => document.getElementById('modalRetire').classList.add('hidden'));
+      document.getElementById('btnCancelRetire').addEventListener('click', () => document.getElementById('modalRetire').classList.add('hidden'));
+      document.getElementById('btnConfirmRetire').addEventListener('click', () => {
+        const q = state.quests.find(x => x.id === retiringQuestId);
+        if (q) {
+          q.status = 'retired';
+          q.retireNote = document.getElementById('inputRetireNote').value.trim() || '顺应当下心境，主动调整方向。';
+          state.archive.unshift({ id: 'ar_' + Date.now(), type: 'retire', date: todayStr(), title: `清醒取舍：和平归隐「${q.title}」`, summary: q.retireNote, attrs: [q.primaryAttr] });
+          showToast('历练已和平归隐，过往印记永久封存。');
+          renderAll();
+        }
+        document.getElementById('modalRetire').classList.add('hidden');
+      });
+
+      document.getElementById('btnOpenAddSkill').addEventListener('click', () => { document.getElementById('inputSkillName').value = ''; document.getElementById('modalAddSkill').classList.remove('hidden'); });
+      document.getElementById('btnCloseAddSkill').addEventListener('click', () => document.getElementById('modalAddSkill').classList.add('hidden'));
+      document.getElementById('btnCancelAddSkill').addEventListener('click', () => document.getElementById('modalAddSkill').classList.add('hidden'));
+      document.getElementById('btnSaveSkill').addEventListener('click', () => {
+        const name = document.getElementById('inputSkillName').value.trim();
+        if (!name) { showToast('请填写技艺名称'); return; }
+        state.skills.unshift({ id: 'sk_' + Date.now(), name, attr: document.getElementById('inputSkillAttr').value, level: parseInt(document.getElementById('inputSkillLevel').value, 10), isCustom: true, evidenceCount: 1 });
+        document.getElementById('modalAddSkill').classList.add('hidden');
+        showToast(`已将「${name}」录入功法技艺阁`);
+        renderAll();
+      });
+
+      function downloadFile(filename, content, mime) {
+        const blob = new Blob([content], { type: mime });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      document.getElementById('btnExportJSON').addEventListener('click', () => { downloadFile(`AWAKEN_Backup_${todayStr()}.json`, JSON.stringify(state, null, 2), 'application/json'); showToast('已导出 JSON 秘录备份'); });
+      document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (!parsed.profile || !parsed.profile.currentScores) throw new Error('Invalid');
+            state = parsed;
+            if (!state.todayCheckedIds) state.todayCheckedIds = {};
+            showToast('玉简导入成功！');
+            renderAll();
+          } catch (err) { showToast('JSON 格式不符'); }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+      document.getElementById('btnExportMD').addEventListener('click', () => {
+        const p = state.profile;
+        const lines = [
+          `# 《觉醒录 · AWAKEN》生平年鉴 (${todayStr()})`, '',
+          `- **入世修行天数**：${p.awakenedDays} 日`,
+          `- **当前气血 HP**：${p.hpState}/100`,
+          `- **自然道号**：${computeEmergentClass(p.currentScores).name}`, '',
+          '## 六维根骨对比', '| 根骨 | 初始 | 当前 | 精进 |', '| :--- | ---: | ---: | ---: |',
+          ...ATTR_ORDER.map(k => `| ${ATTRS[k].name} (${k}) | ${p.initialScores[k]} | ${p.currentScores[k]} | ${(p.currentScores[k] - p.initialScores[k]).toFixed(1)} |`), '',
+          '## 生平履历', ...state.archive.map(a => `- **${a.date}** · ${a.title}：${a.summary}`)
+        ];
+        downloadFile(`AWAKEN_Yearbook_${todayStr()}.md`, lines.join('\n'), 'text/markdown');
+        showToast('已导出 Markdown 生平年鉴');
+      });
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        state = createDefaultState();
+        selectedQuickIds.clear();
+        assessAnswers = {};
+        assessEvidenceBonus = {};
+        showToast('玉简已重设为初始状态');
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
